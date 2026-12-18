@@ -1,0 +1,44 @@
+{
+ "unit": "W per kWp (PVGIS model output)",
+ "models": {
+  "LightGBM, no weather": {
+   "mae": 19.543864176254434,
+   "rmse": 50.09587255456449,
+   "mae_pct_of_mean": 10.595321624637672,
+   "settings_chosen_on_validation": {
+    "num_leaves": 31,
+    "min_child_samples": 100
+   },
+   "p10_p90_coverage": 0.8817351598173516
+  },
+  "yesterday's same hour": {
+   "mae": 22.169366438356167,
+   "rmse": 57.359965094971486,
+   "mae_pct_of_mean": 12.018686044401713
+  },
+  "LightGBM + observed weather (optimistic)": {
+   "mae": 15.579437858583141,
+   "rmse": 39.03396664314305,
+   "mae_pct_of_mean": 8.44608585866565,
+   "settings_chosen_on_validation": {
+    "num_leaves": 63,
+    "min_child_samples": 100
+   },
+   "p10_p90_coverage": 0.8644977168949771
+  }
+ },
+ "no_weather_error_pct_of_mean_by_month": {
+  "1": 9.827288262849391,
+  "2": 3.2210017065653718,
+  "3": 7.719295042300438,
+  "4": 5.701700937925446,
+  "5": 7.383828013862816,
+  "6": 16.774249092422107,
+  "7": 24.618405972398715,
+  "8": 19.94190453137703,
+  "9": 17.237308445929994,
+  "10": 4.949911025809919,
+  "11": 10.656956441383336,
+  "12": 10.325927519760334
+ }
+}

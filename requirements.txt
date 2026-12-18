@@ -1,0 +1,12 @@
+# Python 3.12, CPU only.
+numpy==2.5.4
+pandas==3.1.2
+pyarrow==26.0.1
+python-dateutil==2.9.0.post0
+lightgbm==4.7.0
+scipy==1.18.1
+streamlit==1.68.0
+altair==6.4.0
+# tests and checks
+pytest==9.2.0
+ruff==0.17.7

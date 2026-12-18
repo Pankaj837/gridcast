@@ -1,0 +1,88 @@
+{
+ "site": {
+  "average_load_mw": 1.0,
+  "solar_mwp": 2.0,
+  "battery_mwh": 2.0,
+  "battery_mw": 1.0,
+  "efficiency_each_way": 0.95,
+  "start_and_end_soc_mwh": 1.0,
+  "grid_fee_eur_mwh": 50.0
+ },
+ "days": 365,
+ "first_day": "2019-10-01",
+ "last_day": "2020-09-29",
+ "methods": {
+  "no battery": {
+   "bill_eur": 577472.372217417,
+   "saved_eur": 0.0,
+   "saved_eur_95": [
+    0.0,
+    0.0
+   ],
+   "share_of_perfect_saving": 0.0
+  },
+  "simple rule": {
+   "bill_eur": 575720.1893283819,
+   "saved_eur": 1752.1828890351642,
+   "saved_eur_95": [
+    1125.3655515586765,
+    2443.1367862965844
+   ],
+   "share_of_perfect_saving": 0.10787420077367375
+  },
+  "perfect foresight (upper bound)": {
+   "bill_eur": 561229.5367992307,
+   "saved_eur": 16242.835418186265,
+   "saved_eur_95": [
+    15004.56085559501,
+    17715.41107171473
+   ],
+   "share_of_perfect_saving": 1.0
+  },
+  "our forecast (no weather)": {
+   "bill_eur": 562370.4477192964,
+   "saved_eur": 15101.92449812063,
+   "saved_eur_95": [
+    13823.24463041463,
+    16519.370552147164
+   ],
+   "share_of_perfect_saving": 0.9297591282130325
+  },
+  "our forecast + observed weather (optimistic)": {
+   "bill_eur": 562114.7344903644,
+   "saved_eur": 15357.63772705254,
+   "saved_eur_95": [
+    14053.924374521715,
+    16681.59330288659
+   ],
+   "share_of_perfect_saving": 0.9455022680250387
+  },
+  "naive: same hour last week": {
+   "bill_eur": 562819.3212312189,
+   "saved_eur": 14653.050986198094,
+   "saved_eur_95": [
+    13432.626582098537,
+    15983.951521800313
+   ],
+   "share_of_perfect_saving": 0.9021239585911107
+  },
+  "official load forecast + yesterday's solar": {
+   "bill_eur": 562391.30773535,
+   "saved_eur": 15081.064482066991,
+   "saved_eur_95": [
+    13797.723650224536,
+    16456.468558994227
+   ],
+   "share_of_perfect_saving": 0.9284748686908137
+  },
+  "prices only (no load or solar forecast)": {
+   "bill_eur": 575009.900202631,
+   "saved_eur": 2462.472014786011,
+   "saved_eur_95": [
+    1477.6125729819532,
+    3536.2226185527584
+   ],
+   "share_of_perfect_saving": 0.15160358098740004
+  }
+ }
+}

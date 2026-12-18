@@ -1,0 +1,94 @@
+{
+ "load_mw": {
+  "test_hours": 8784,
+  "models": {
+   "LightGBM, no weather": {
+    "mae": 1179.6229761602067,
+    "rmse": 1634.8654135162992,
+    "mape_pct": 2.249791877651871,
+    "settings_chosen_on_validation": {
+     "num_leaves": 63,
+     "min_child_samples": 100
+    },
+    "p10_p90_coverage_before_calibration": 0.6493624772313297,
+    "band_stretch_chosen_on_validation": 1.62,
+    "p10_p90_coverage": 0.8159153005464481,
+    "pinball_mean": 408.91904481999904
+   },
+   "LightGBM + observed weather (optimistic)": {
+    "mae": 1120.9499970526033,
+    "rmse": 1600.8092182305197,
+    "mape_pct": 2.1377049800792536,
+    "settings_chosen_on_validation": {
+     "num_leaves": 63,
+     "min_child_samples": 100
+    },
+    "p10_p90_coverage_before_calibration": 0.5860655737704918,
+    "band_stretch_chosen_on_validation": 1.81,
+    "p10_p90_coverage": 0.7806238615664846,
+    "pinball_mean": 401.0334754290143
+   },
+   "LightGBM, no weather, data only to end of D-2": {
+    "mae": 1382.353158500309,
+    "rmse": 1921.2288921413474,
+    "mape_pct": 2.647987357226997,
+    "settings_chosen_on_validation": {
+     "num_leaves": 31,
+     "min_child_samples": 100
+    }
+   },
+   "same hour last week": {
+    "mae": 2395.068761384335,
+    "rmse": 4107.540345469904,
+    "mape_pct": 4.593346098956399
+   },
+   "same hour yesterday": {
+    "mae": 4107.070469034608,
+    "rmse": 6251.426204734221,
+    "mape_pct": 7.750841920249893
+   },
+   "official ENTSO-E day-ahead forecast": {
+    "mae": 1562.4203096539163,
+    "rmse": 1994.1330380751442,
+    "mape_pct": 2.9322106161547867,
+    "hours": 8784
+   }
+  }
+ },
+ "solar_share": {
+  "test_hours": 8784,
+  "models": {
+   "LightGBM, no weather": {
+    "mae": 1043.1666641539732,
+    "rmse": 2211.7799802301297,
+    "mae_pct_of_mean": 19.9767699631552,
+    "settings_chosen_on_validation": {
+     "num_leaves": 15,
+     "min_child_samples": 100
+    },
+    "p10_p90_coverage_before_calibration": 0.8752276867030966,
+    "band_stretch_chosen_on_validation": 1.0,
+    "p10_p90_coverage": 0.8752276867030966,
+    "pinball_mean": 328.763613467501
+   },
+   "LightGBM + observed weather (optimistic)": {
+    "mae": 637.7906750287833,
+    "rmse": 1314.3192872610828,
+    "mae_pct_of_mean": 12.213769896518553,
+    "settings_chosen_on_validation": {
+     "num_leaves": 63,
+     "min_child_samples": 20
+    },
+    "p10_p90_coverage_before_calibration": 0.7633196721311475,
+    "band_stretch_chosen_on_validation": 1.01,
+    "p10_p90_coverage": 0.8033925318761385,
+    "pinball_mean": 202.09280421452254
+   },
+   "yesterday's same hour": {
+    "mae": 1107.2644009884252,
+    "rmse": 2405.793355774815,
+    "mae_pct_of_mean": 21.20424950971374
+   }
+  }
+ }
+}
