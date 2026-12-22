@@ -3,91 +3,171 @@
   "test_hours": 8784,
   "models": {
    "LightGBM, no weather": {
-    "mae": 1179.6229761602067,
-    "rmse": 1634.8654135162992,
-    "mape_pct": 2.249791877651871,
+    "mae": 1160.3310848044653,
+    "rmse": 1614.8279854214543,
+    "mape_pct": 2.2094456386523884,
     "settings_chosen_on_validation": {
      "num_leaves": 63,
      "min_child_samples": 100
     },
-    "p10_p90_coverage_before_calibration": 0.6493624772313297,
-    "band_stretch_chosen_on_validation": 1.62,
-    "p10_p90_coverage": 0.8159153005464481,
-    "pinball_mean": 408.91904481999904
+    "p10_p90_coverage_before_calibration": 0.6329690346083788,
+    "band_stretch_chosen_on_validation": 1.6,
+    "p10_p90_coverage": 0.7890482695810564,
+    "pinball_mean": 406.26325083653495
    },
    "LightGBM + observed weather (optimistic)": {
-    "mae": 1120.9499970526033,
-    "rmse": 1600.8092182305197,
-    "mape_pct": 2.1377049800792536,
+    "mae": 1100.8054801587712,
+    "rmse": 1591.3176684567588,
+    "mape_pct": 2.0897569921422123,
     "settings_chosen_on_validation": {
      "num_leaves": 63,
      "min_child_samples": 100
     },
-    "p10_p90_coverage_before_calibration": 0.5860655737704918,
+    "p10_p90_coverage_before_calibration": 0.5881147540983607,
     "band_stretch_chosen_on_validation": 1.81,
-    "p10_p90_coverage": 0.7806238615664846,
-    "pinball_mean": 401.0334754290143
+    "p10_p90_coverage": 0.7807377049180327,
+    "pinball_mean": 399.72764793008105
    },
    "LightGBM, no weather, data only to end of D-2": {
-    "mae": 1382.353158500309,
-    "rmse": 1921.2288921413474,
-    "mape_pct": 2.647987357226997,
+    "mae": 1377.4134394535904,
+    "rmse": 1902.2046304400826,
+    "mape_pct": 2.640177047250409,
     "settings_chosen_on_validation": {
      "num_leaves": 31,
      "min_child_samples": 100
     }
    },
+   "blend of that forecast and the official one": {
+    "mae": 1304.5760694072944,
+    "rmse": 1782.1760547324175,
+    "mape_pct": 2.4934930626940135,
+    "weight_of_ours_chosen_on_validation": 0.8,
+    "hours": 8784
+   },
    "same hour last week": {
-    "mae": 2395.068761384335,
-    "rmse": 4107.540345469904,
-    "mape_pct": 4.593346098956399
+    "mae": 2367.0137750455374,
+    "rmse": 4086.9378719908077,
+    "mape_pct": 4.539990536274143
    },
    "same hour yesterday": {
-    "mae": 4107.070469034608,
-    "rmse": 6251.426204734221,
-    "mape_pct": 7.750841920249893
+    "mae": 4108.299066484517,
+    "rmse": 6250.719060849234,
+    "mape_pct": 7.753172425808801
    },
    "official ENTSO-E day-ahead forecast": {
-    "mae": 1562.4203096539163,
-    "rmse": 1994.1330380751442,
-    "mape_pct": 2.9322106161547867,
+    "mae": 1562.7128870673953,
+    "rmse": 1994.2856560697278,
+    "mape_pct": 2.932852466724363,
     "hours": 8784
    }
+  },
+  "fair_vs_official": {
+   "mape_pct_by_month": [
+    {
+     "month": "2019-10",
+     "fair": 1.8555720362728532,
+     "official": 2.855713415459914
+    },
+    {
+     "month": "2019-11",
+     "fair": 2.028786193333018,
+     "official": 3.3890901003861016
+    },
+    {
+     "month": "2019-12",
+     "fair": 2.879379022170263,
+     "official": 3.6235017096700077
+    },
+    {
+     "month": "2020-01",
+     "fair": 2.345742563930806,
+     "official": 3.215343923347366
+    },
+    {
+     "month": "2020-02",
+     "fair": 1.7298090476519044,
+     "official": 2.259366105768743
+    },
+    {
+     "month": "2020-03",
+     "fair": 3.302866902661502,
+     "official": 3.9789163109332253
+    },
+    {
+     "month": "2020-04",
+     "fair": 4.077730217972289,
+     "official": 4.0341816111917455
+    },
+    {
+     "month": "2020-05",
+     "fair": 3.301527502816167,
+     "official": 3.629614460875069
+    },
+    {
+     "month": "2020-06",
+     "fair": 3.3117873422655446,
+     "official": 2.2053924526477666
+    },
+    {
+     "month": "2020-07",
+     "fair": 1.985475444451318,
+     "official": 1.5739110077296092
+    },
+    {
+     "month": "2020-08",
+     "fair": 2.795760009583963,
+     "official": 2.3488699321951727
+    },
+    {
+     "month": "2020-09",
+     "fair": 2.039850010629735,
+     "official": 2.0362422460392753
+    }
+   ],
+   "difference_points": -0.2926754194739539,
+   "difference_points_95": [
+    -0.4862389778956032,
+    -0.0791187195452133
+   ]
   }
  },
  "solar_share": {
   "test_hours": 8784,
   "models": {
    "LightGBM, no weather": {
-    "mae": 1043.1666641539732,
-    "rmse": 2211.7799802301297,
-    "mae_pct_of_mean": 19.9767699631552,
+    "mae": 1050.137914924657,
+    "rmse": 2224.870041619145,
+    "mae_pct_of_mean": 20.110270273112253,
     "settings_chosen_on_validation": {
      "num_leaves": 15,
      "min_child_samples": 100
     },
-    "p10_p90_coverage_before_calibration": 0.8752276867030966,
-    "band_stretch_chosen_on_validation": 1.0,
-    "p10_p90_coverage": 0.8752276867030966,
-    "pinball_mean": 328.763613467501
+    "p10_p90_coverage_before_calibration": 0.8860428051001822,
+    "band_stretch_chosen_on_validation": 1.02,
+    "p10_p90_coverage": 0.891051912568306,
+    "p10_p90_coverage_daylight": 0.8139375996356183,
+    "daylight_hours": 4391,
+    "pinball_mean": 332.41096223649004
    },
    "LightGBM + observed weather (optimistic)": {
-    "mae": 637.7906750287833,
-    "rmse": 1314.3192872610828,
-    "mae_pct_of_mean": 12.213769896518553,
+    "mae": 645.333007322193,
+    "rmse": 1322.906856839461,
+    "mae_pct_of_mean": 12.358206487898052,
     "settings_chosen_on_validation": {
      "num_leaves": 63,
-     "min_child_samples": 20
+     "min_child_samples": 100
     },
-    "p10_p90_coverage_before_calibration": 0.7633196721311475,
-    "band_stretch_chosen_on_validation": 1.01,
-    "p10_p90_coverage": 0.8033925318761385,
-    "pinball_mean": 202.09280421452254
+    "p10_p90_coverage_before_calibration": 0.8415300546448088,
+    "band_stretch_chosen_on_validation": 1.17,
+    "p10_p90_coverage": 0.8802367941712204,
+    "p10_p90_coverage_daylight": 0.7907082669095878,
+    "daylight_hours": 4391,
+    "pinball_mean": 203.52959951314924
    },
    "yesterday's same hour": {
-    "mae": 1107.2644009884252,
-    "rmse": 2405.793355774815,
-    "mae_pct_of_mean": 21.20424950971374
+    "mae": 1109.2154483472593,
+    "rmse": 2410.773835427321,
+    "mae_pct_of_mean": 21.241612306679905
    }
   }
  }

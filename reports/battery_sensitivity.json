@@ -2,109 +2,121 @@
  {
   "grid_fee_eur_mwh": 0.0,
   "battery_mwh": 1.0,
-  "perfect_saving_eur": 12208.882806786707,
-  "simple rule": 0.021303046202819247,
+  "perfect_saving_eur": 11583.31306842106,
+  "simple rule": 0.022578356551862747,
   "our forecast (no weather)": 1.0,
-  "naive: same hour last week": 1.0,
-  "prices only (no load or solar forecast)": 1.0
+  "naive: same hour last week": 0.9999999999999999,
+  "prices only (no load or solar forecast)": 1.0000023184440407,
+  "our forecast, re-planned every hour": 1.0000023184440403
  },
  {
   "grid_fee_eur_mwh": 0.0,
   "battery_mwh": 2.0,
-  "perfect_saving_eur": 21690.527982710068,
-  "simple rule": 0.018069233995581663,
+  "perfect_saving_eur": 20761.803478624202,
+  "simple rule": 0.019009067138651775,
   "our forecast (no weather)": 1.0,
   "naive: same hour last week": 1.0,
-  "prices only (no load or solar forecast)": 1.0
+  "prices only (no load or solar forecast)": 1.0,
+  "our forecast, re-planned every hour": 0.9999999999999994
  },
  {
   "grid_fee_eur_mwh": 0.0,
   "battery_mwh": 4.0,
-  "perfect_saving_eur": 34062.33165824102,
-  "simple rule": 0.012836537606866419,
+  "perfect_saving_eur": 31795.712322229934,
+  "simple rule": 0.01386942430264999,
   "our forecast (no weather)": 1.0,
   "naive: same hour last week": 1.0,
-  "prices only (no load or solar forecast)": 1.0
+  "prices only (no load or solar forecast)": 1.0,
+  "our forecast, re-planned every hour": 0.9999999999999997
  },
  {
   "grid_fee_eur_mwh": 25.0,
   "battery_mwh": 1.0,
-  "perfect_saving_eur": 10620.178096180738,
-  "simple rule": 0.08035211442900572,
-  "our forecast (no weather)": 0.9596671837489282,
-  "naive: same hour last week": 0.9451238157542543,
-  "prices only (no load or solar forecast)": 0.475447998167786
+  "perfect_saving_eur": 10042.328872425649,
+  "simple rule": 0.08511882849143325,
+  "our forecast (no weather)": 0.9578954084608148,
+  "naive: same hour last week": 0.9424840345305133,
+  "prices only (no load or solar forecast)": 0.4515513598099137,
+  "our forecast, re-planned every hour": 0.9938292704886658
  },
  {
   "grid_fee_eur_mwh": 25.0,
   "battery_mwh": 2.0,
-  "perfect_saving_eur": 18496.695026054615,
-  "simple rule": 0.0579593844095457,
-  "our forecast (no weather)": 0.9662366197333907,
-  "naive: same hour last week": 0.9477365408572205,
-  "prices only (no load or solar forecast)": 0.45628582768290976
+  "perfect_saving_eur": 17502.095676344186,
+  "simple rule": 0.06140856125488898,
+  "our forecast (no weather)": 0.9659481512739678,
+  "naive: same hour last week": 0.9444247487329449,
+  "prices only (no load or solar forecast)": 0.4425944525333985,
+  "our forecast, re-planned every hour": 0.9950189837279592
  },
  {
   "grid_fee_eur_mwh": 25.0,
   "battery_mwh": 4.0,
-  "perfect_saving_eur": 28155.667060235966,
-  "simple rule": 0.04095634996473541,
-  "our forecast (no weather)": 0.9663158975680806,
-  "naive: same hour last week": 0.9456268463108248,
-  "prices only (no load or solar forecast)": 0.4422143048982324
+  "perfect_saving_eur": 26180.43868879253,
+  "simple rule": 0.04418906404728953,
+  "our forecast (no weather)": 0.9677824647909696,
+  "naive: same hour last week": 0.9453411898379734,
+  "prices only (no load or solar forecast)": 0.44999676824492274,
+  "our forecast, re-planned every hour": 0.9969858459969245
  },
  {
   "grid_fee_eur_mwh": 50.0,
   "battery_mwh": 1.0,
-  "perfect_saving_eur": 9577.714803785573,
-  "simple rule": 0.1510403229162675,
-  "our forecast (no weather)": 0.9119247977732955,
-  "naive: same hour last week": 0.8871070813398728,
-  "prices only (no load or solar forecast)": 0.1736598404933122
+  "perfect_saving_eur": 9081.082170222628,
+  "simple rule": 0.1594579080157114,
+  "our forecast (no weather)": 0.9124120861580617,
+  "naive: same hour last week": 0.8853596163721513,
+  "prices only (no load or solar forecast)": 0.18442610248659835,
+  "our forecast, re-planned every hour": 0.9863325119514568
  },
  {
   "grid_fee_eur_mwh": 50.0,
   "battery_mwh": 2.0,
-  "perfect_saving_eur": 16242.835418186265,
-  "simple rule": 0.10787420077367375,
-  "our forecast (no weather)": 0.9297591282130325,
-  "naive: same hour last week": 0.9021239585911107,
-  "prices only (no load or solar forecast)": 0.15160358098740004
+  "perfect_saving_eur": 15330.100438658637,
+  "simple rule": 0.11447377788793618,
+  "our forecast (no weather)": 0.9290807450751376,
+  "naive: same hour last week": 0.8978115206584569,
+  "prices only (no load or solar forecast)": 0.16459424136200676,
+  "our forecast, re-planned every hour": 0.9922504642184306
  },
  {
   "grid_fee_eur_mwh": 50.0,
   "battery_mwh": 4.0,
-  "perfect_saving_eur": 24161.468522550385,
-  "simple rule": 0.07735723117020779,
-  "our forecast (no weather)": 0.9391283965545235,
-  "naive: same hour last week": 0.9085398626025654,
-  "prices only (no load or solar forecast)": 0.15246861200271775
+  "perfect_saving_eur": 22545.774967631354,
+  "simple rule": 0.0830661151145666,
+  "our forecast (no weather)": 0.9424571346796751,
+  "naive: same hour last week": 0.9109536032781766,
+  "prices only (no load or solar forecast)": 0.1709301243072343,
+  "our forecast, re-planned every hour": 0.9957728265252072
  },
  {
   "grid_fee_eur_mwh": 100.0,
   "battery_mwh": 1.0,
-  "perfect_saving_eur": 8289.704343257898,
-  "simple rule": 0.3176417119328468,
-  "our forecast (no weather)": 0.8250154220399332,
-  "naive: same hour last week": 0.7904241919659061,
-  "prices only (no load or solar forecast)": 0.03995889470826645
+  "perfect_saving_eur": 7911.519962806124,
+  "simple rule": 0.33300409663882546,
+  "our forecast (no weather)": 0.8214629026969746,
+  "naive: same hour last week": 0.7896012995754143,
+  "prices only (no load or solar forecast)": 0.04114185816088999,
+  "our forecast, re-planned every hour": 0.9600571288604005
  },
  {
   "grid_fee_eur_mwh": 100.0,
   "battery_mwh": 2.0,
-  "perfect_saving_eur": 13062.86927854731,
-  "simple rule": 0.2382657658202604,
-  "our forecast (no weather)": 0.8620031244038207,
-  "naive: same hour last week": 0.831025820308824,
-  "prices only (no load or solar forecast)": 0.030173934872394538
+  "perfect_saving_eur": 12370.401433833715,
+  "simple rule": 0.25182097166748535,
+  "our forecast (no weather)": 0.8617139435424542,
+  "naive: same hour last week": 0.8256376238396781,
+  "prices only (no load or solar forecast)": 0.031820418194793025,
+  "our forecast, re-planned every hour": 0.9731857292687808
  },
  {
   "grid_fee_eur_mwh": 100.0,
   "battery_mwh": 4.0,
-  "perfect_saving_eur": 18408.711318797796,
-  "simple rule": 0.1793110964341125,
-  "our forecast (no weather)": 0.8892755180544437,
-  "naive: same hour last week": 0.8593108802781725,
-  "prices only (no load or solar forecast)": 0.021456735726783863
+  "perfect_saving_eur": 17354.97758651456,
+  "simple rule": 0.19041174993982932,
+  "our forecast (no weather)": 0.8937991468199379,
+  "naive: same hour last week": 0.8651145785151335,
+  "prices only (no load or solar forecast)": 0.022764496714103886,
+  "our forecast, re-planned every hour": 0.9862761570098183
  }
 ]

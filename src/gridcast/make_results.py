@@ -29,26 +29,43 @@ def build():
     fair = lm["LightGBM, no weather, data only to end of D-2"]
     bm = b["methods"]
     s = b["site"]
+    wins = sum(g > 0 for g in gaps)
+    versus = f["load_mw"]["fair_vs_official"]
+    months = versus["mape_pct_by_month"]
+    mix = lm["blend of that forecast and the official one"]
+    hourly = b["hourly_replanning"]["chosen_on_validation"]
+    best_plan, best_naive = bm["our forecast, re-planned every hour"], bm["same hour last week, re-planned every hour"]
+    lost = [m for m in months if m["fair"] > m["official"]]
+    month_rows = "\n".join(f"| {m['month']} | {m['fair']:.2f}% | {m['official']:.2f}% |" for m in months)
+    lo, hi = versus["difference_points_95"]
 
     def load_rows():
         return "\n".join(f"| {n} | {v['mae']:,.0f} MW | {v['mape_pct']:.2f}% | "
                          f"{pct(v['p10_p90_coverage']) if 'p10_p90_coverage' in v else '-'} |" for n, v in lm.items())
 
     def solar_rows(models):
-        return "\n".join(f"| {n} | {v['mae_pct_of_mean']:.1f}% | "
-                         f"{pct(v['p10_p90_coverage']) if 'p10_p90_coverage' in v else '-'} |" for n, v in models.items())
+        return "\n".join(f"| {n} | {v['mae_pct_of_mean']:.1f}% | " + (
+            f"{pct(v['p10_p90_coverage_daylight'])} | {pct(v['p10_p90_coverage'])} |" if "p10_p90_coverage" in v else "- | - |")
+            for n, v in models.items())
 
     order = ["no battery", "simple rule", "prices only (no load or solar forecast)", "naive: same hour last week",
              "official load forecast + yesterday's solar", "our forecast (no weather)",
-             "our forecast + observed weather (optimistic)", "perfect foresight (upper bound)"]
+             "same hour last week, re-planned every hour", "our forecast, re-planned every hour", "our forecast + observed weather (optimistic)", "perfect foresight (upper bound)"]
     bat_rows = "\n".join(f"| {m} | {eur(bm[m]['bill_eur'])} | {eur(bm[m]['saved_eur'])} "
                          f"({eur(bm[m]['saved_eur_95'][0])} - {eur(bm[m]['saved_eur_95'][1])}) | {pct(bm[m]['share_of_perfect_saving'], 0)} |"
                          for m in order if m in bm)
     results = f"""# GridCast - results
 
 All numbers come from `reports/*.json`, produced by the code in this repository. Settings were chosen on the
-validation year; the test year (October 2019 - September 2020, German grid) was scored once. It includes the COVID
-demand drop of spring 2020, which is kept in.
+validation year, never on the test year (October 2019 - September 2020, German grid). The test year includes the COVID
+demand drop of spring 2020, which is kept in. A "day" is a German local day, the unit the day-ahead auction sells.
+
+**Correction (20 December 2026).** The first version cut days at midnight UTC. A review found that its battery plans then
+used one or two prices per day that the auction had not published yet, which made the savings about 6% too high (15,102
+EUR instead of the figure below). Days are now German local days everywhere, the battery can no longer charge and
+discharge in the same hour, and solar bands are calibrated and judged on daylight hours. Because of these fixes the
+test year was scored a second time. The model type, the settings tried and the split dates did not change; the inputs
+gained the German clock hour next to the UTC hour.
 
 ## 1. Load forecast, made at the end of the day before (test year, {f['load_mw']['test_hours']:,} hours)
 
@@ -63,12 +80,25 @@ battery plan made at midnight can use. "Observed weather" uses the weather that 
 before, so that row is an optimistic upper bound. The 10-90% band should cover 80% of hours; it was stretched on
 the validation year to do so.
 
+**Both together.** The "blend" row mixes the two forecasts that exist on D-1, {pct(mix['weight_of_ours_chosen_on_validation'], 0)} ours and the rest official (the weight
+with the lowest error on the validation year): {mix['mape_pct']:.2f}%, better than either one alone.
+
+**How sure is the win over the official forecast?** The difference is {versus['difference_points']:+.2f} points of MAPE, 95% range {lo:+.2f} to
+{hi:+.2f} (days resampled; negative means ours is better). It does not hold in every month: the official forecast was
+better in {len(lost)} of {len(months)} months.
+
+| Month | Ours, data only to end of D-2 | Official |
+|---|---|---|
+{month_rows}
+
 ## 2. Solar forecast (Germany, test year)
 
-Error as a share of mean generation (night hours included).
+Error as a share of mean generation (night hours included). The band should cover 80% of hours. At night solar is zero
+and any band is right, so the number that counts is the one for daylight hours (sun above the horizon); the band was
+stretched on the daylight hours of the validation year.
 
-| Method | Mean abs. error, % of mean | 10-90% band covers |
-|---|---|---|
+| Method | Mean abs. error, % of mean | 10-90% band covers, daylight | all hours |
+|---|---|---|---|
 {solar_rows(sm)}
 
 Without a weather forecast, solar is hard to predict a day ahead: clouds decide most of the error.
@@ -78,8 +108,8 @@ Without a weather forecast, solar is hard to predict a day ahead: clouds decide 
 Site (assumed, fixed before testing): average load {s['average_load_mw']} MW with the German load shape,
 {s['solar_mwp']} MWp solar with the German solar shape, battery {s['battery_mwh']} MWh / {s['battery_mw']} MW,
 {pct(s['efficiency_each_way'], 0)} efficiency each way. Buying costs the day-ahead price + {s['grid_fee_eur_mwh']:.0f} EUR/MWh; selling
-earns the price. Each day's plan is a linear program made the day before (prices are known by then); the bill is paid
-on what really happened. {b['days']} test days ({b['first_day']} to {b['last_day']}).
+earns the price. Each day's plan is a linear program made at German midnight, when that day's prices are known and no
+later ones are; the bill is paid on what really happened. {b['days']} test days ({b['first_day']} to {b['last_day']}).
 
 | Plan made from | Bill for the year | Saved vs no battery (95% range) | Share of the perfect-foresight saving |
 |---|---|---|---|
@@ -90,30 +120,36 @@ on what really happened. {b['days']} test days ({b['first_day']} to {b['last_day
 - Our forecast captures {pct(bm['our forecast (no weather)']['share_of_perfect_saving'], 0)}; last week's numbers capture {pct(bm['naive: same hour last week']['share_of_perfect_saving'], 0)}.
   The gap between good and naive forecasts is small in money here, which is itself a finding: for this site, a
   battery plan is forgiving of forecast errors.
+- **Re-planning every hour** closes most of what is left: {pct(best_plan['share_of_perfect_saving'])} of the perfect saving. Each hour the plan is
+  made again from the battery's real state and the load and solar measured so far, and when the plan wants nothing from
+  the grid the battery follows the site's meter. The last forecast error fades by a factor {hourly['keep']} per hour (chosen on
+  the validation year). Even last week's numbers reach {pct(best_naive['share_of_perfect_saving'])} this way, so good control matters more than
+  a good forecast here.
 - These euros depend on the assumed site and fee; they show the method, not a business case.
 
 ### Does it depend on the assumptions?
 
-Same test year, other grid fees and battery sizes (power 1 MW, half full at midnight). Share of the
-perfect-foresight saving captured:
+Same test year, other grid fees and battery sizes (power 1 MW, half full at midnight). Share of the perfect-foresight
+saving captured (the first four use one plan per day):
 
-| Grid fee (EUR/MWh) | Battery (MWh) | Perfect saving | Simple rule | Prices only | Last week | Our forecast |
-|---|---|---|---|---|---|---|
+| Grid fee (EUR/MWh) | Battery (MWh) | Perfect saving | Simple rule | Prices only | Last week | Our forecast | Our forecast, re-planned every hour |
+|---|---|---|---|---|---|---|---|
 """ + "\n".join(f"| {r['grid_fee_eur_mwh']:.0f} | {r['battery_mwh']:.0f} | {eur(r['perfect_saving_eur'])} | {pct(r['simple rule'], 0)} | "
                  f"{pct(r['prices only (no load or solar forecast)'], 0)} | {pct(r['naive: same hour last week'], 0)} | "
-                 f"**{pct(r['our forecast (no weather)'], 0)}** |" for r in sens) + f"""
+                 f"{pct(r['our forecast (no weather)'], 0)} | **{pct(r['our forecast, re-planned every hour'], 1)}** |" for r in sens) + f"""
 
 With no fee, buying and selling cost the same, so the plan needs only prices and every forecast does equally well.
 The higher the fee, the more a load and solar forecast is worth. With a fee, our forecast beats last week's numbers in
-every setting, by {100 * min(gaps):.1f} to {100 * max(gaps):.1f} points.
+{wins} of {len(gaps)} settings (difference {100 * min(gaps):.1f} to {100 * max(gaps):.1f} points). Re-planned every hour, it captures
+{pct(min(r['our forecast, re-planned every hour'] for r in sens), 1)} to {pct(max(r['our forecast, re-planned every hour'] for r in sens), 1)} in every setting.
 
 ## 4. India case: solar in Jaipur (2023 test year)
 
 1 kWp array; the "actual" output is the PVGIS model (EU JRC, ERA5 weather), not a metered plant. Error as a share of
-mean output. Bands here are the raw model quantiles (not stretched).
+mean output. Bands are stretched on the daylight hours of the validation years (2021-2022), as for Germany.
 
-| Method | Mean abs. error, % of mean | 10-90% band covers |
-|---|---|---|
+| Method | Mean abs. error, % of mean | 10-90% band covers, daylight | all hours |
+|---|---|---|---|
 {solar_rows(ind['models'])}
 
 Error by month without weather (monsoon months are the hard ones):
@@ -121,11 +157,13 @@ Error by month without weather (monsoon months are the hard ones):
 """
     block = (f"<!-- numbers:start -->\n| | Test year result |\n|---|---|\n"
              f"| Day-ahead load forecast error (MAPE), Germany, no data newer than the official forecast had | **{fair['mape_pct']:.2f}%** vs {off['mape_pct']:.2f}% for the official grid-operator forecast |\n"
-             f"| Same, with data up to midnight before the day | {ours['mape_pct']:.2f}% |\n"
+             f"| Blend of that forecast and the official one | {mix['mape_pct']:.2f}% |\n"
+             f"| Ours, with data up to midnight before the day | {ours['mape_pct']:.2f}% |\n"
              f"| Solar forecast error without weather / with observed weather (optimistic) | {sm['LightGBM, no weather']['mae_pct_of_mean']:.0f}% / "
              f"{sm['LightGBM + observed weather (optimistic)']['mae_pct_of_mean']:.0f}% of mean output |\n"
              f"| Battery plan from our forecast | {eur(bm['our forecast (no weather)']['saved_eur'])} saved per year, "
              f"{pct(bm['our forecast (no weather)']['share_of_perfect_saving'], 0)} of the perfect-foresight saving (illustrative site) |\n"
+             f"| Same, re-planned every hour with what was measured | {eur(best_plan['saved_eur'])} saved per year, {pct(best_plan['share_of_perfect_saving'], 0)} of the perfect-foresight saving |\n"
              f"| Simple store-the-surplus rule | {eur(bm['simple rule']['saved_eur'])} |\n"
              f"| Jaipur solar forecast error, no weather | {ind['models']['LightGBM, no weather']['mae_pct_of_mean']:.0f}% of mean output |\n"
              f"<!-- numbers:end -->")

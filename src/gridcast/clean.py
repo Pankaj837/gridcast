@@ -4,7 +4,7 @@
   data/clean/jaipur.parquet    PV output of 1 kWp (PVGIS model), weather
 
 Gaps of up to 3 hours are filled by straight-line interpolation and counted in data/clean/gaps.json; longer gaps
-stay empty (rows are dropped later by whoever needs them).
+stay completely empty (rows are dropped later by whoever needs them).
 
 Run:  python -m src.gridcast.clean
 """
@@ -36,8 +36,10 @@ def weather(place: str) -> pd.DataFrame:
 def fill(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
     gaps = {}
     for c in df.columns:
-        before = int(df[c].isna().sum())
-        df[c] = df[c].interpolate(limit=MAX_FILL, limit_area="inside")
+        empty = df[c].isna()
+        before = int(empty.sum())
+        length = empty.groupby((empty != empty.shift()).cumsum()).transform("sum")    # hours in this gap (0 if none)
+        df[c] = df[c].interpolate(limit_area="inside").where(length <= MAX_FILL)
         gaps[c] = {"missing": before, "filled": before - int(df[c].isna().sum())}
     return df, gaps
 
@@ -69,6 +71,8 @@ def main():
         if not d.index.is_monotonic_increasing or d.index.has_duplicates:
             raise ValueError(f"{name}: time index not clean")
         full = pd.date_range(d.index[0], d.index[-1], freq="h")
+        if len(full) != len(d):
+            raise ValueError(f"{name}: {len(full) - len(d)} hours missing from the time index")
         report[name] = {"rows": len(d), "first": str(d.index[0]), "last": str(d.index[-1]),
                         "missing_hours_in_index": int(len(full.difference(d.index))), "columns": gaps}
         d.to_parquet(CLEAN / f"{name}.parquet")

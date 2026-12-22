@@ -15,11 +15,12 @@ import pandas as pd
 
 from src.gridcast.clean import CLEAN
 from src.gridcast.data import ROOT
-from src.gridcast.features import TEST, TRAIN, VAL, germany, split, table
+from src.gridcast.features import TEST, TRAIN, VAL, germany, lag, local_dates, split, sun_up, table
 
 REPORTS = ROOT / "reports"
 GRID = [{"num_leaves": n, "min_child_samples": m} for n in (15, 31, 63) for m in (20, 100)]
 QUANTILES = (0.1, 0.5, 0.9)
+MIDDLE_OF_GERMANY = (51.2, 10.4)          # latitude, longitude: decides which hours count as daylight
 
 
 def fit(tr, va, alpha, params, seed=0):
@@ -58,10 +59,17 @@ def run(target, weather, to_mw, min_days=1):
     return best, pred
 
 
-def widen(pred, y_val, target=0.8):
+def coverage(y, part):
+    return float(((y >= part["q10"]) & (y <= part["q90"])).mean())
+
+
+def widen(pred, y_val, target=0.8, daylight=None):
     """Calibrates the 10-90% band on the VALIDATION year: one factor k stretches both sides of the band around the
-    median until it covers `target` of validation hours; the same k is then used on the test year."""
+    median until it covers `target` of validation hours; the same k is then used on the test year. `daylight` (a
+    function of the time index) limits the count to hours with sun: at night solar is 0 and any band is right."""
     v = pred["validation"]
+    if daylight is not None:
+        v = v[daylight(v.index)]
     lo, hi = (v["q50"] - v["q10"]).to_numpy(), (v["q90"] - v["q50"]).to_numpy()
     y, m = y_val.loc[v.index].to_numpy(), v["q50"].to_numpy()
     ks = np.linspace(0.5, 4, 351)
@@ -71,6 +79,28 @@ def widen(pred, y_val, target=0.8):
         mid = part["q50"].copy()
         part["q10"], part["q90"] = mid - k * (mid - part["q10"]), mid + k * (part["q90"] - mid)
     return k
+
+
+def fair_vs_official(y, fair, official, days, n=2000, seed=0):
+    """MAPE of both forecasts by month, and a 95% bootstrap range (whole days resampled) of the difference."""
+    e = pd.DataFrame({"fair": 100 * np.abs(y - fair) / y, "official": 100 * np.abs(y - official) / y}).dropna()
+    days = days[y.index.isin(e.index)]
+    month = e.groupby([days.year, days.month]).mean()
+    g = e.assign(hours=1).groupby(days).sum().to_numpy()             # per day: two error sums and the hour count
+    rng = np.random.default_rng(seed)
+    pick = g[rng.integers(0, len(g), (n, len(g)))].sum(axis=1)
+    diff = (pick[:, 0] - pick[:, 1]) / pick[:, 2]
+    return {"mape_pct_by_month": [{"month": f"{a}-{b:02d}", "fair": float(r.fair), "official": float(r.official)}
+                                  for (a, b), r in month.iterrows()],
+            "difference_points": float((e["fair"] - e["official"]).mean()),
+            "difference_points_95": [float(np.quantile(diff, 0.025)), float(np.quantile(diff, 0.975))]}
+
+
+def blend(y, ours, official):
+    """Weight of our forecast (the rest is the official one) with the lowest MAPE; used on the validation year only."""
+    ok = official.notna() & y.notna()
+    y, ours, official = y[ok], ours[ok], official[ok]
+    return float(min(np.linspace(0, 1, 21), key=lambda w: np.abs((y - w * ours - (1 - w) * official) / y).mean()))
 
 
 def main():
@@ -91,16 +121,25 @@ def main():
             best, pred = run(target, weather, to_mw)
             te = pred["test"]
             y = d.loc[te.index, unit_col].to_numpy()
-            raw_cover = float(((y >= te["q10"]) & (y <= te["q90"])).mean())
-            k = widen(pred, d[unit_col])
-            if target == "solar_share":                                     # no negative generation
+            raw_cover = coverage(y, te)
+
+            def daylight(idx):
+                return sun_up(idx, *MIDDLE_OF_GERMANY)
+
+            solar = target == "solar_share"
+            k = widen(pred, d[unit_col], daylight=daylight if solar else None)
+            if solar:                                                       # no negative generation
                 for part in pred.values():
                     part["q10"] = part["q10"].clip(lower=0)
             scale = None if target == "load_mw" else float(y.mean())
             r = scores(y, te["q50"].to_numpy(), scale) | {"settings_chosen_on_validation": best}
             r["p10_p90_coverage_before_calibration"] = raw_cover
             r["band_stretch_chosen_on_validation"] = k
-            r["p10_p90_coverage"] = float(((y >= te["q10"]) & (y <= te["q90"])).mean())
+            r["p10_p90_coverage"] = coverage(y, te)
+            if solar:
+                sun = daylight(te.index)
+                r["p10_p90_coverage_daylight"] = coverage(y[sun], te[sun])
+                r["daylight_hours"] = int(sun.sum())
             r["pinball_mean"] = float(np.mean([pinball(y, te[f"q{int(a * 100)}"].to_numpy(), a) for a in QUANTILES]))
             res[name] = r
             keep[(target, weather)] = pred
@@ -113,20 +152,31 @@ def main():
                 "settings_chosen_on_validation": best}
             print(target, "D-2", {k: round(v, 3) for k, v in res["LightGBM, no weather, data only to end of D-2"].items()
                                   if isinstance(v, float)}, flush=True)
+            va, off = pred["validation"]["q50"], d["official_load_forecast_mw"]
+            w = blend(d.loc[va.index, unit_col], va, off.loc[va.index])
+            mix = w * te["q50"] + (1 - w) * off.loc[te.index]
+            ok = mix.notna().to_numpy()
+            res["blend of that forecast and the official one"] = scores(y[ok], mix.to_numpy()[ok]) | {
+                "weight_of_ours_chosen_on_validation": w, "hours": int(ok.sum())}
+            print(target, "blend", w, res["blend of that forecast and the official one"], flush=True)
+            versus = fair_vs_official(d.loc[te.index, unit_col], te["q50"], d["official_load_forecast_mw"].loc[te.index],
+                                      local_dates(te.index))
         te_idx = keep[(target, False)]["test"].index
         y = d.loc[te_idx, unit_col]
         scale = None if target == "load_mw" else float(y.mean())
         if target == "load_mw":
-            res["same hour last week"] = scores(y.to_numpy(), d[unit_col].shift(168).loc[te_idx].to_numpy())
-            res["same hour yesterday"] = scores(y.to_numpy(), d[unit_col].shift(24).loc[te_idx].to_numpy())
+            res["same hour last week"] = scores(y.to_numpy(), lag(d[unit_col], 7).loc[te_idx].to_numpy())
+            res["same hour yesterday"] = scores(y.to_numpy(), lag(d[unit_col], 1).loc[te_idx].to_numpy())
             off = d["official_load_forecast_mw"].loc[te_idx]
             ok = off.notna().to_numpy()
             res["official ENTSO-E day-ahead forecast"] = scores(y.to_numpy()[ok], off.to_numpy()[ok]) | {"hours": int(ok.sum())}
         else:
-            base = (d["solar_share"].shift(24) * cap).loc[te_idx]
+            base = (lag(d["solar_share"], 1) * cap).loc[te_idx]
             ok = base.notna().to_numpy()
             res["yesterday's same hour"] = scores(y.to_numpy()[ok], base.to_numpy()[ok], scale)
         out[target] = {"test_hours": int(len(te_idx)), "models": res}
+        if target == "load_mw":
+            out[target]["fair_vs_official"] = versus
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "forecast.json").write_text(json.dumps(out, indent=1), encoding="utf-8", newline="\n")
     # one row per hour of the validation and test years; columns <target>_<wx|nowx>_<q10|q50|q90>, all in MW

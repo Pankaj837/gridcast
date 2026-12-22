@@ -9,7 +9,10 @@
     "num_leaves": 31,
     "min_child_samples": 100
    },
-   "p10_p90_coverage": 0.8817351598173516
+   "band_stretch_chosen_on_validation": 1.12,
+   "p10_p90_coverage": 0.9037671232876713,
+   "p10_p90_coverage_daylight": 0.810958904109589,
+   "daylight_hours": 4380
   },
   "yesterday's same hour": {
    "mae": 22.169366438356167,
@@ -24,7 +27,10 @@
     "num_leaves": 63,
     "min_child_samples": 100
    },
-   "p10_p90_coverage": 0.8644977168949771
+   "band_stretch_chosen_on_validation": 1.2000000000000002,
+   "p10_p90_coverage": 0.9006849315068494,
+   "p10_p90_coverage_daylight": 0.8045662100456621,
+   "daylight_hours": 4380
   }
  },
  "no_weather_error_pct_of_mean_by_month": {

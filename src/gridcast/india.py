@@ -13,8 +13,9 @@ import numpy as np
 import pandas as pd
 
 from src.gridcast.clean import CLEAN
-from src.gridcast.features import lags
-from src.gridcast.forecast import QUANTILES, REPORTS, fit, scores
+from src.gridcast.data import PLACES
+from src.gridcast.features import lags, sun_up
+from src.gridcast.forecast import QUANTILES, REPORTS, coverage, fit, scores, widen
 
 TRAIN, VAL, TEST = ("2015-01-15", "2020-12-31"), ("2021-01-01", "2022-12-31"), ("2023-01-01", "2023-12-31")
 WEATHER = ["jaipur_temperature_2m", "jaipur_shortwave_radiation", "jaipur_cloud_cover", "jaipur_wind_speed_10m"]
@@ -27,7 +28,7 @@ def table(weather: bool) -> pd.DataFrame:
     f["hour"] = d.index.hour
     doy = d.index.day_of_year.to_numpy()
     f["doy_sin"], f["doy_cos"] = np.sin(2 * np.pi * doy / 365.25), np.cos(2 * np.pi * doy / 365.25)
-    parts = [f, lags(d["pv_w_per_kwp"], "pv")]
+    parts = [f, lags(d["pv_w_per_kwp"], "pv", tz="UTC")]   # a UTC day ends at 05:30 in India, before the sun is up
     if weather:
         parts.append(d[WEATHER])
     x = pd.concat(parts, axis=1)
@@ -39,18 +40,29 @@ def part(x, which):
     return x.loc[which[0]:f"{which[1]} 23:00"]
 
 
+def daylight(idx):
+    return sun_up(idx, *PLACES["jaipur"][:2])
+
+
 def main():
     out = {"unit": "W per kWp (PVGIS model output)", "models": {}}
     for weather in (False, True):
         x = table(weather)
         tr, va, te = part(x, TRAIN), part(x, VAL), part(x, TEST)
         best = min(GRID, key=lambda p: np.abs(fit(tr, va, 0.5, p).predict(va.drop(columns="y")) - va["y"]).mean())
-        preds = {a: np.clip(fit(tr, va, a, best).predict(te.drop(columns="y")), 0, None) for a in QUANTILES}
-        q10, q50, q90 = np.sort(np.vstack([preds[a] for a in QUANTILES]), axis=0)
-        y = te["y"].to_numpy()
+        models = {a: fit(tr, va, a, best) for a in QUANTILES}
+        pred = {}
+        for split_name, p in (("validation", va), ("test", te)):
+            q = np.sort(np.column_stack([np.clip(models[a].predict(p.drop(columns="y")), 0, None) for a in QUANTILES]), axis=1)
+            pred[split_name] = pd.DataFrame(q, index=p.index, columns=["q10", "q50", "q90"])
+        k = widen(pred, va["y"], daylight=daylight)                         # band stretched on the validation years
+        y, q50, sun = te["y"].to_numpy(), pred["test"]["q50"].to_numpy(), daylight(te.index)
+        pred["test"]["q10"] = pred["test"]["q10"].clip(lower=0)
         name = "LightGBM + observed weather (optimistic)" if weather else "LightGBM, no weather"
         out["models"][name] = scores(y, q50, float(y.mean())) | {
-            "settings_chosen_on_validation": best, "p10_p90_coverage": float(((y >= q10) & (y <= q90)).mean())}
+            "settings_chosen_on_validation": best, "band_stretch_chosen_on_validation": k,
+            "p10_p90_coverage": coverage(y, pred["test"]),
+            "p10_p90_coverage_daylight": coverage(y[sun], pred["test"][sun]), "daylight_hours": int(sun.sum())}
         if not weather:
             out["models"]["yesterday's same hour"] = scores(y, te["pv_lag1d"].to_numpy(), float(y.mean()))
             monthly = pd.Series(np.abs(y - q50), index=te.index).groupby(te.index.month).mean() / pd.Series(

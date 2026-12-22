@@ -3,8 +3,9 @@ import datetime as dt
 
 import numpy as np
 import pandas as pd
+import pytest
 
-from src.gridcast import battery, features
+from src.gridcast import battery, clean, features, forecast
 
 
 def test_holidays_include_moving_and_fixed_days():
@@ -18,13 +19,65 @@ def test_splits_are_in_time_order_and_disjoint():
     assert all(a < b for a, b in zip(t, t[1:]))
 
 
-def test_lags_only_look_back_whole_days():
-    s = pd.Series(np.arange(24 * 20, dtype=float), index=pd.date_range("2020-01-01", periods=24 * 20, freq="h", tz="UTC"))
-    lag = features.lags(s, "x")
-    t = s.index[24 * 15 + 23]                       # last hour of a day
-    for col in lag.columns:
-        v = lag.loc[t, col]
-        assert v <= s.loc[t.floor("D") - pd.Timedelta(hours=1)]   # value from the previous day or earlier
+def hourly(start, days):
+    i = pd.date_range(start, periods=24 * days, freq="h", tz="UTC")
+    return pd.Series(np.arange(len(i), dtype=float), index=i)
+
+
+@pytest.mark.parametrize("day", ["2020-01-20", "2020-03-29", "2020-03-30", "2020-07-01", "2019-10-27", "2019-10-28"])
+@pytest.mark.parametrize("min_days", [1, 2])
+def test_lags_never_see_the_german_day_itself_or_later(day, min_days):
+    """Includes both clock-change days. Everything from the cut-off on is changed; no feature of the day may move."""
+    start = pd.Timestamp(day, tz=features.TZ)
+    s = hourly(start.tz_convert("UTC").floor("D") - pd.Timedelta(days=20), 25)
+    changed = s.copy()
+    changed[s.index >= start - pd.DateOffset(days=min_days - 1)] = -1e9
+    rows = features.local_dates(s.index) == pd.Timestamp(day)
+    assert rows.sum() == {"2020-03-29": 23, "2019-10-27": 25}.get(day, 24)
+    a, b = (features.lags(x, "x", min_days=min_days)[rows] for x in (s, changed))
+    assert a.notna().all().all()
+    pd.testing.assert_frame_equal(a, b)
+
+
+def test_lag_keeps_the_clock_hour_and_does_not_shift_past_a_missing_hour():
+    s = hourly("2020-03-20", 15)
+    t = pd.Timestamp("2020-03-30 08:00", tz=features.TZ).tz_convert("UTC")
+    src = pd.Timestamp("2020-03-28 08:00", tz=features.TZ).tz_convert("UTC")           # across the clock change
+    assert features.lag(s, 2)[t] == s[src]
+    holed = s.drop(src + pd.Timedelta(hours=5))
+    assert features.lag(holed, 2)[t] == s[src]
+    assert np.isnan(features.lag(s.drop(src), 2)[t])
+
+
+def test_holidays_follow_german_time():
+    i = pd.date_range("2019-12-24 22:00", periods=3, freq="h", tz="UTC")                # 23:00, 00:00, 01:00 in Berlin
+    c = features.calendar(i)
+    assert c["holiday"].tolist() == [0, 1, 1] and c["hour"].tolist() == [23, 0, 1]
+
+
+def test_sun_is_up_at_noon_and_down_at_midnight():
+    i = pd.date_range("2020-06-21", periods=24, freq="h", tz="UTC")
+    june, december = features.sun_up(i, 51.2, 10.4), features.sun_up(i + pd.Timedelta(days=183), 51.2, 10.4)
+    assert june[11] and december[11] and not june[23] and not december[23]
+    assert 16 <= june.sum() <= 17 and 7 <= december.sum() <= 9                          # real: 16.5 and 7.9 hours
+
+
+def test_only_short_gaps_are_filled():
+    df = pd.DataFrame({"x": [1, np.nan, np.nan, np.nan, 5, np.nan, np.nan, np.nan, np.nan, 10, np.nan]})
+    out, gaps = clean.fill(df)
+    assert out["x"][:5].tolist() == [1, 2, 3, 4, 5]
+    assert out["x"][5:9].isna().all() and np.isnan(out["x"][10])
+    assert gaps["x"] == {"missing": 8, "filled": 3}
+
+
+def test_band_is_calibrated_on_daylight_only():
+    i = pd.date_range("2020-01-01", periods=2400, freq="h", tz="UTC")
+    sun = i.hour >= 12
+    y = pd.Series(np.where(sun, np.random.default_rng(0).normal(0, 1, len(i)), 0.0), index=i)
+    v = pd.DataFrame({"q10": -0.5, "q50": 0.0, "q90": 0.5}, index=i)
+    forecast.widen({"validation": v}, y, daylight=lambda t: t.hour >= 12)
+    inside = (y >= v["q10"]) & (y <= v["q90"])
+    assert 0.80 <= inside[sun].mean() < 0.82
 
 
 def flat_day(price):
@@ -48,6 +101,74 @@ def test_plan_respects_battery_limits():
     assert abs(soc[-1] - s["start_and_end_soc_mwh"]) < 1e-6         # back to the starting charge
     assert c.max() <= s["battery_mw"] + 1e-9 and d.max() <= s["battery_mw"] + 1e-9
     assert c[:12].sum() > 0 and d[12:].sum() > 0                    # charges when cheap, discharges when dear
+
+
+@pytest.mark.parametrize("fee", [0.0, 50.0])
+def test_plan_never_charges_and_discharges_in_the_same_hour(fee):
+    rng = np.random.default_rng(3)
+    s = battery.SITE | {"grid_fee_eur_mwh": fee}
+    for _ in range(5):
+        net, price = rng.normal(0.3, 0.8, 24), rng.normal(-60, 40, 24)                  # deeply negative prices
+        c, d = battery.plan(net, price, s)
+        assert np.minimum(c, d).max() < 1e-6
+        assert battery.bill(net, price, c, d, fee) <= battery.bill(net, price, fee=fee) + 1e-6
+        soc = s["start_and_end_soc_mwh"] + np.cumsum(c * 0.95 - d / 0.95)
+        assert soc.min() > -1e-6 and soc.max() < s["battery_mwh"] + 1e-6 and abs(soc[-1] - 1) < 1e-6
+
+
+def test_battery_without_capacity_does_nothing():
+    c, d = battery.plan(np.full(24, 0.5), np.full(24, -100.0), battery.SITE | {"battery_mwh": 0.0, "start_and_end_soc_mwh": 0.0})
+    assert abs(c).max() < 1e-6 and abs(d).max() < 1e-6
+
+
+def test_bad_battery_inputs_give_clear_errors():
+    ok = np.ones(24)
+    for net, price in ((ok, np.r_[ok[1:], np.nan]), ([], []), (ok, ok[1:])):
+        with pytest.raises(ValueError, match="net load and prices"):
+            battery.plan(net, price)
+    with pytest.raises(ValueError, match="starting charge"):
+        battery.plan(ok, ok, battery.SITE | {"battery_mwh": 0.0})
+    with pytest.raises(ValueError, match="starting charge"):
+        battery.greedy(ok, 5.0)
+
+
+def day(seed=0):
+    rng = np.random.default_rng(seed)
+    h = np.arange(24)
+    price = 40 + 25 * np.sin((h - 14) / 24 * 4 * np.pi) + rng.normal(0, 5, 24)
+    actual = 1 - 1.6 * np.clip(np.sin((h - 6) / 12 * np.pi), 0, None) + rng.normal(0, 0.1, 24)
+    return actual + rng.normal(0, 0.25, 24), actual, price                                # forecast, actual, price
+
+
+@pytest.mark.parametrize("follow", [False, True])
+def test_hourly_plan_respects_the_battery_and_ends_the_day_at_half(follow):
+    for seed in range(4):
+        forecast_, actual, price = day(seed)
+        c, d = battery.replan(forecast_, actual, price, keep=0.8, follow=follow)
+        soc = 1 + np.cumsum(c * 0.95 - d / 0.95)
+        assert soc.min() > -1e-6 and soc.max() < 2 + 1e-6 and abs(soc[-1] - 1) < 1e-6
+        assert np.minimum(c, d).max() < 1e-6 and max(c.max(), d.max()) < 1 + 1e-6
+
+
+def test_hourly_plan_with_a_perfect_forecast_is_the_perfect_plan():
+    _, actual, price = day()
+    best = battery.bill(actual, price, *battery.plan(actual, price))
+    assert battery.bill(actual, price, *battery.replan(actual, actual, price, keep=0.8)) == pytest.approx(best, abs=1e-5)
+
+
+def test_hourly_plan_never_uses_a_later_measurement():
+    forecast_, actual, price = day()
+    later = actual.copy()
+    later[13:] += 3
+    a, b = (battery.replan(forecast_, x, price, keep=0.8, follow=False) for x in (actual, later))
+    assert np.allclose(a[0][:14], b[0][:14]) and np.allclose(a[1][:14], b[1][:14])       # hour 13 is seen from hour 14 on
+
+
+def test_blend_weight_finds_the_better_forecast():
+    i = pd.RangeIndex(500)
+    y = pd.Series(np.linspace(50, 80, 500), index=i)
+    assert forecast.blend(y, y * 1.0, y * 1.1) == 1.0 and forecast.blend(y, y * 1.1, y * 1.0) == 0.0
+    assert forecast.blend(y, y * 1.1, y * 0.9) == pytest.approx(0.5)
 
 
 def test_simple_rule_stays_within_limits():
