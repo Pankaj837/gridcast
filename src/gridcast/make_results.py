@@ -21,7 +21,47 @@ def eur(x):
     return f"{x:,.0f} EUR"
 
 
+def countries_section(c: dict) -> tuple[str, str]:
+    """The table of other countries, and one line for the README."""
+    done = {n: r for n, r in c.items() if "skipped" not in r}
+    rows = "\n".join(f"| {n} | {r['mape_pct']['ours']:.2f}% | {r['mape_pct']['official']:.2f}% | {r['ours_minus_official_points_95'][0]:+.2f} to "
+                     f"{r['ours_minus_official_points_95'][1]:+.2f} | {r['mape_pct']['blend']:.2f}% ({100 * r['blend_weight_of_ours']:.0f}% ours) | {r['mape_pct']['last week']:.2f}% |"
+                     for n, r in done.items())
+
+    def group(key):
+        out = {"better": [], "worse": [], "no clear difference": []}
+        for n, r in done.items():
+            lo, hi = r[key]
+            out["better" if hi < 0 else "worse" if lo > 0 else "no clear difference"].append(n)
+        return out
+
+    ours, mix = group("ours_minus_official_points_95"), group("blend_minus_official_points_95")
+    week = sum(r["mape_pct"]["ours"] < r["mape_pct"]["last week"] for r in done.values())
+    biased = [f"{n} ({r['official_average_error_pct']:+.0f}%)" for n, r in done.items() if abs(r["official_average_error_pct"]) > 2]
+    text = f"""### Does it work outside Germany?
+
+The same recipe, unchanged except for public holidays, on Germany's neighbours (same dates, settings chosen on each
+country's own validation year, nothing newer than the end of D-2). Countries with less than 98% of the data are left out ({', '.join(n for n in c if n not in done)}).
+
+| Country | Ours | Official | Difference in points, 95% range | Blend | Same hour last week |
+|---|---|---|---|---|---|
+{rows}
+
+- Against the official forecast, ours is clearly better in {len(ours['better'])} ({', '.join(ours['better'])}), clearly worse in {len(ours['worse'])} ({', '.join(ours['worse'])}) and
+  level in {len(ours['no clear difference'])} ({', '.join(ours['no clear difference'])}). **So the German win over the grid operators does not carry over to every country.**
+- Part of the wins comes from weak official numbers, not from a strong model: some are off to one side all year: {', '.join(biased)}.
+- The model never sees temperature, which hurts most where homes are heated with electricity, as in France.
+- The blend is the safe choice: clearly better than the official forecast in {len(mix['better'])} of {len(done)}, clearly worse in {len(mix['worse'])}.
+- Ours beats "same hour last week" in {week} of {len(done)}.
+
+"""
+    line = (f"| The same recipe in {len(done)} neighbouring countries | beats the official forecast in {len(ours['better'])}, level in {len(ours['no clear difference'])}, loses in {len(ours['worse'])}; "
+            f"blended with it, better in {len(mix['better'])} of {len(done)} |\n")
+    return text, line
+
+
 def build():
+    abroad, abroad_line = countries_section(load("countries"))
     f, b, ind, sens = load("forecast"), load("battery"), load("india"), load("battery_sensitivity")
     gaps = [r["our forecast (no weather)"] - r["naive: same hour last week"] for r in sens if r["grid_fee_eur_mwh"] > 0]
     lm, sm = f["load_mw"]["models"], f["solar_share"]["models"]
@@ -91,7 +131,7 @@ better in {len(lost)} of {len(months)} months.
 |---|---|---|
 {month_rows}
 
-## 2. Solar forecast (Germany, test year)
+{abroad}## 2. Solar forecast (Germany, test year)
 
 Error as a share of mean generation (night hours included). The band should cover 80% of hours. At night solar is zero
 and any band is right, so the number that counts is the one for daylight hours (sun above the horizon); the band was
@@ -158,6 +198,7 @@ Error by month without weather (monsoon months are the hard ones):
     block = (f"<!-- numbers:start -->\n| | Test year result |\n|---|---|\n"
              f"| Day-ahead load forecast error (MAPE), Germany, no data newer than the official forecast had | **{fair['mape_pct']:.2f}%** vs {off['mape_pct']:.2f}% for the official grid-operator forecast |\n"
              f"| Blend of that forecast and the official one | {mix['mape_pct']:.2f}% |\n"
+             f"{abroad_line}"
              f"| Ours, with data up to midnight before the day | {ours['mape_pct']:.2f}% |\n"
              f"| Solar forecast error without weather / with observed weather (optimistic) | {sm['LightGBM, no weather']['mae_pct_of_mean']:.0f}% / "
              f"{sm['LightGBM + observed weather (optimistic)']['mae_pct_of_mean']:.0f}% of mean output |\n"

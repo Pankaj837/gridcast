@@ -4,7 +4,7 @@ import pytest
 from src.gridcast.data import ROOT
 from src.gridcast.forecast import REPORTS
 
-NEEDED = ["forecast", "battery", "india", "battery_sensitivity"]
+NEEDED = ["forecast", "battery", "india", "battery_sensitivity", "countries"]
 pytestmark = pytest.mark.skipif(not all((REPORTS / f"{n}.json").exists() for n in NEEDED),
                                 reason="reports not built yet (run setup/run_all.sh)")
 

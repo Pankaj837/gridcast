@@ -55,12 +55,12 @@ def sun_up(idx: pd.DatetimeIndex, lat: float, lon: float) -> np.ndarray:
     return np.sin(lat) * np.sin(decl) + np.cos(lat) * np.cos(decl) * np.cos(hour_angle) > 0
 
 
-def calendar(idx: pd.DatetimeIndex) -> pd.DataFrame:
+def calendar(idx: pd.DatetimeIndex, holidays=german_holidays) -> pd.DataFrame:
     day = local_dates(idx)
     f = pd.DataFrame(index=idx)
     f["hour_utc"] = idx.hour                      # follows the sun; the clock hour follows people
     idx = idx.tz_convert(TZ)                      # clock hour, weekday and holidays are the local ones
-    hol = german_holidays(range(idx.year.min() - 1, idx.year.max() + 2))
+    hol = holidays(range(idx.year.min() - 1, idx.year.max() + 2))
     f["hour"] = idx.hour
     f["dow"] = idx.day_of_week
     doy = idx.day_of_year.to_numpy()

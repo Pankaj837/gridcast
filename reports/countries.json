@@ -1,0 +1,242 @@
+{
+ "Austria": {
+  "complete": {
+   "load_mw": 1.0,
+   "official": 1.0
+  },
+  "faulty_hours_left_out": 46,
+  "settings_chosen_on_validation": {
+   "num_leaves": 31,
+   "min_child_samples": 100
+  },
+  "test_hours": 8784,
+  "mape_pct": {
+   "ours": 3.1746982956026475,
+   "official": 4.748211683644172,
+   "blend": 3.112458798372989,
+   "last week": 4.843165911667379
+  },
+  "blend_weight_of_ours": 0.9500000000000001,
+  "official_average_error_pct": -2.3264404356113886,
+  "ours_minus_official_points_95": [
+   -1.853598226238157,
+   -1.3015347451527965
+  ],
+  "blend_minus_official_points_95": [
+   -1.9038501881214074,
+   -1.371903127084934
+  ],
+  "months_ours_better": 11
+ },
+ "Belgium": {
+  "complete": {
+   "load_mw": 1.0,
+   "official": 0.9995238095238095
+  },
+  "faulty_hours_left_out": 0,
+  "settings_chosen_on_validation": {
+   "num_leaves": 63,
+   "min_child_samples": 100
+  },
+  "test_hours": 8784,
+  "mape_pct": {
+   "ours": 3.4608176697568522,
+   "official": 3.462869943986481,
+   "blend": 3.150505638287751,
+   "last week": 4.588909935450252
+  },
+  "blend_weight_of_ours": 0.25,
+  "official_average_error_pct": 0.2026521798491008,
+  "ours_minus_official_points_95": [
+   -0.22320154241204265,
+   0.21784683998225543
+  ],
+  "blend_minus_official_points_95": [
+   -0.3795275962832132,
+   -0.245822143461023
+  ],
+  "months_ours_better": 3
+ },
+ "Switzerland": {
+  "complete": {
+   "load_mw": 0.9999603174603174,
+   "official": 0.998531746031746
+  },
+  "faulty_hours_left_out": 28,
+  "settings_chosen_on_validation": {
+   "num_leaves": 63,
+   "min_child_samples": 100
+  },
+  "test_hours": 8784,
+  "mape_pct": {
+   "ours": 4.923711761990019,
+   "official": 7.787402893253454,
+   "blend": 4.870115301318739,
+   "last week": 6.144855410065479
+  },
+  "blend_weight_of_ours": 0.9500000000000001,
+  "official_average_error_pct": 3.77685682679631,
+  "ours_minus_official_points_95": [
+   -3.18720337623236,
+   -2.512835879076095
+  ],
+  "blend_minus_official_points_95": [
+   -3.2275354882280842,
+   -2.5762616005123693
+  ],
+  "months_ours_better": 12
+ },
+ "Czechia": {
+  "complete": {
+   "load_mw": 0.9978373015873016,
+   "official": 0.9990079365079365
+  },
+  "faulty_hours_left_out": 0,
+  "settings_chosen_on_validation": {
+   "num_leaves": 63,
+   "min_child_samples": 100
+  },
+  "test_hours": 8784,
+  "mape_pct": {
+   "ours": 2.63267930721917,
+   "official": 1.989510088547497,
+   "blend": 1.900455578123993,
+   "last week": 4.621158898441869
+  },
+  "blend_weight_of_ours": 0.5,
+  "official_average_error_pct": -0.47101567066547567,
+  "ours_minus_official_points_95": [
+   0.44222601493293046,
+   0.8546595166734251
+  ],
+  "blend_minus_official_points_95": [
+   -0.20503340111882218,
+   0.030626244235449296
+  ],
+  "months_ours_better": 2
+ },
+ "Denmark": {
+  "complete": {
+   "load_mw": 0.9999603174603174,
+   "official": 0.9999603174603174
+  },
+  "faulty_hours_left_out": 0,
+  "settings_chosen_on_validation": {
+   "num_leaves": 63,
+   "min_child_samples": 20
+  },
+  "test_hours": 8784,
+  "mape_pct": {
+   "ours": 2.6995551821232913,
+   "official": 1.1571825048410658,
+   "blend": 1.1426234973221694,
+   "last week": 4.064796011490162
+  },
+  "blend_weight_of_ours": 0.05,
+  "official_average_error_pct": 0.02558887298598592,
+  "ours_minus_official_points_95": [
+   1.3950195788098587,
+   1.6895073651493522
+  ],
+  "blend_minus_official_points_95": [
+   -0.019937277058980123,
+   -0.009223709797875955
+  ],
+  "months_ours_better": 0
+ },
+ "France": {
+  "complete": {
+   "load_mw": 0.9991468253968254,
+   "official": 0.9999603174603174
+  },
+  "faulty_hours_left_out": 0,
+  "settings_chosen_on_validation": {
+   "num_leaves": 31,
+   "min_child_samples": 100
+  },
+  "test_hours": 8760,
+  "mape_pct": {
+   "ours": 3.8973512685795555,
+   "official": 1.9180488643687064,
+   "blend": 1.826416767822607,
+   "last week": 6.031521359659489
+  },
+  "blend_weight_of_ours": 0.1,
+  "official_average_error_pct": 0.13797497083055002,
+  "ours_minus_official_points_95": [
+   1.673462184133528,
+   2.2954556467177647
+  ],
+  "blend_minus_official_points_95": [
+   -0.12227484817638692,
+   -0.0595346905685098
+  ],
+  "months_ours_better": 1
+ },
+ "Luxembourg": {
+  "complete": {
+   "load_mw": 0.9868650793650794,
+   "official": 0.9780952380952381
+  },
+  "faulty_hours_left_out": 317,
+  "skipped": "less than 98% complete"
+ },
+ "Netherlands": {
+  "complete": {
+   "load_mw": 1.0,
+   "official": 1.0
+  },
+  "faulty_hours_left_out": 0,
+  "settings_chosen_on_validation": {
+   "num_leaves": 63,
+   "min_child_samples": 20
+  },
+  "test_hours": 8784,
+  "mape_pct": {
+   "ours": 3.875525135598732,
+   "official": 12.592237962861258,
+   "blend": 3.875525135598732,
+   "last week": 4.679086555346032
+  },
+  "blend_weight_of_ours": 1.0,
+  "official_average_error_pct": -7.375178551168834,
+  "ours_minus_official_points_95": [
+   -9.434956991058444,
+   -8.01243382782085
+  ],
+  "blend_minus_official_points_95": [
+   -9.434956991058444,
+   -8.01243382782085
+  ],
+  "months_ours_better": 11
+ },
+ "Poland": {
+  "complete": {
+   "load_mw": 0.9999603174603174,
+   "official": 0.9990277777777777
+  },
+  "faulty_hours_left_out": 0,
+  "settings_chosen_on_validation": {
+   "num_leaves": 31,
+   "min_child_samples": 20
+  },
+  "test_hours": 8784,
+  "mape_pct": {
+   "ours": 2.187643052728467,
+   "official": 2.4344818011751124,
+   "blend": 1.9284408981425682,
+   "last week": 3.967862573334629
+  },
+  "blend_weight_of_ours": 0.45,
+  "official_average_error_pct": 1.4505082142129755,
+  "ours_minus_official_points_95": [
+   -0.42315137847429257,
+   -0.05521953189528996
+  ],
+  "blend_minus_official_points_95": [
+   -0.5867108575338467,
+   -0.4257604141089802
+  ],
+  "months_ours_better": 10
+ }
+}

@@ -186,3 +186,13 @@ def test_perfect_plan_beats_simple_rule_over_days_that_end_where_they_start():
         c, d, soc = battery.greedy(net, 1.0)
         if abs(soc - 1.0) < 1e-9:                    # same start and end charge: a fair comparison
             assert battery.bill(net, price, *battery.plan(net, price)) <= battery.bill(net, price, c, d) + 1e-6
+
+
+def test_holidays_of_the_neighbours():
+    from datetime import date
+
+    from src.gridcast.countries import HOLIDAYS, MIN_COMPLETE, NEIGHBOURS, holidays
+    assert {date(2019, 7, 14), date(2019, 4, 22), date(2019, 5, 30)} <= holidays("FR", [2019])     # 14 July, Easter Monday, Ascension
+    assert date(2019, 4, 19) not in holidays("FR", [2019]) and date(2019, 4, 19) in holidays("DK", [2019])      # Good Friday
+    assert {date(2020, 6, 11), date(2020, 5, 3)} <= holidays("PL", [2020])                         # Corpus Christi, 3 May
+    assert set(HOLIDAYS) == set(NEIGHBOURS) - {"LU"} and MIN_COMPLETE == 0.98

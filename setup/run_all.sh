@@ -7,6 +7,7 @@ PY=${PY:-python}
 $PY -m src.gridcast.data
 $PY -m src.gridcast.clean
 $PY -m src.gridcast.forecast
+$PY -m src.gridcast.countries
 $PY -m src.gridcast.battery
 $PY -m src.gridcast.battery sensitivity
 $PY -m src.gridcast.india

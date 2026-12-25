@@ -15,6 +15,7 @@ with a second solar case for Jaipur, India.
 |---|---|
 | Day-ahead load forecast error (MAPE), Germany, no data newer than the official forecast had | **2.64%** vs 2.93% for the official grid-operator forecast |
 | Blend of that forecast and the official one | 2.49% |
+| The same recipe in 8 neighbouring countries | beats the official forecast in 4, level in 1, loses in 3; blended with it, better in 7 of 8 |
 | Ours, with data up to midnight before the day | 2.21% |
 | Solar forecast error without weather / with observed weather (optimistic) | 20% / 12% of mean output |
 | Battery plan from our forecast | 14,243 EUR saved per year, 93% of the perfect-foresight saving (illustrative site) |
@@ -55,7 +56,8 @@ Full tables: [RESULTS.md](RESULTS.md).
 
 - One country's grid scaled to one made-up site; a real site has its own load, tariff and battery wear.
 - Weather: only observed weather was available, so "with weather" rows overstate what a real forecast would do.
-- The load forecast beats the official one over the year, not in every month (monthly table in RESULTS.md).
+- The load forecast beats the official one over the year, not in every month (monthly table in RESULTS.md), and not in
+  every country: it loses in Czechia, Denmark and France.
 - The test year contains the COVID lockdown; errors in spring 2020 are higher for every method.
 - Battery wear and degradation are not priced in.
 
@@ -75,6 +77,7 @@ PYTHONPATH=. streamlit run src/gridcast/app.py
 |---|---|
 | `src/gridcast/data.py`, `clean.py` | download (with checksums) and tidy hourly tables, gaps counted |
 | `src/gridcast/features.py`, `forecast.py` | day-ahead features, models, baselines, calibrated bands |
+| `src/gridcast/countries.py` | the load recipe, unchanged, on Germany's neighbours |
 | `src/gridcast/battery.py` | daily battery plan (linear program), hourly re-planning, simple rule, bills |
 | `src/gridcast/india.py` | Jaipur solar case |
 | `src/gridcast/app.py`, `make_results.py` | demo page; results documents from the reports |

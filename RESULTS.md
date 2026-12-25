@@ -52,6 +52,29 @@ better in 5 of 12 months.
 | 2020-08 | 2.80% | 2.35% |
 | 2020-09 | 2.04% | 2.04% |
 
+### Does it work outside Germany?
+
+The same recipe, unchanged except for public holidays, on Germany's neighbours (same dates, settings chosen on each
+country's own validation year, nothing newer than the end of D-2). Countries with less than 98% of the data are left out (Luxembourg).
+
+| Country | Ours | Official | Difference in points, 95% range | Blend | Same hour last week |
+|---|---|---|---|---|---|
+| Austria | 3.17% | 4.75% | -1.85 to -1.30 | 3.11% (95% ours) | 4.84% |
+| Belgium | 3.46% | 3.46% | -0.22 to +0.22 | 3.15% (25% ours) | 4.59% |
+| Switzerland | 4.92% | 7.79% | -3.19 to -2.51 | 4.87% (95% ours) | 6.14% |
+| Czechia | 2.63% | 1.99% | +0.44 to +0.85 | 1.90% (50% ours) | 4.62% |
+| Denmark | 2.70% | 1.16% | +1.40 to +1.69 | 1.14% (5% ours) | 4.06% |
+| France | 3.90% | 1.92% | +1.67 to +2.30 | 1.83% (10% ours) | 6.03% |
+| Netherlands | 3.88% | 12.59% | -9.43 to -8.01 | 3.88% (100% ours) | 4.68% |
+| Poland | 2.19% | 2.43% | -0.42 to -0.06 | 1.93% (45% ours) | 3.97% |
+
+- Against the official forecast, ours is clearly better in 4 (Austria, Switzerland, Netherlands, Poland), clearly worse in 3 (Czechia, Denmark, France) and
+  level in 1 (Belgium). **So the German win over the grid operators does not carry over to every country.**
+- Part of the wins comes from weak official numbers, not from a strong model: some are off to one side all year: Austria (-2%), Switzerland (+4%), Netherlands (-7%).
+- The model never sees temperature, which hurts most where homes are heated with electricity, as in France.
+- The blend is the safe choice: clearly better than the official forecast in 7 of 8, clearly worse in 0.
+- Ours beats "same hour last week" in 8 of 8.
+
 ## 2. Solar forecast (Germany, test year)
 
 Error as a share of mean generation (night hours included). The band should cover 80% of hours. At night solar is zero
