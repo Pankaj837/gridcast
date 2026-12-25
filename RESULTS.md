@@ -71,7 +71,8 @@ country's own validation year, nothing newer than the end of D-2). Countries wit
 - Against the official forecast, ours is clearly better in 4 (Austria, Switzerland, Netherlands, Poland), clearly worse in 3 (Czechia, Denmark, France) and
   level in 1 (Belgium). **So the German win over the grid operators does not carry over to every country.**
 - Part of the wins comes from weak official numbers, not from a strong model: some are off to one side all year: Austria (-2%), Switzerland (+4%), Netherlands (-7%).
-- The model never sees temperature, which hurts most where homes are heated with electricity, as in France.
+- Why it loses in some countries was not tested. Adding past, already measured temperature (four German cities) was tried for
+  Germany and dropped: the validation error went up from 2.40% to 2.51%. A real weather forecast was not available.
 - The blend is the safe choice: clearly better than the official forecast in 7 of 8, clearly worse in 0.
 - Ours beats "same hour last week" in 8 of 8.
 

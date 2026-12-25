@@ -50,7 +50,8 @@ country's own validation year, nothing newer than the end of D-2). Countries wit
 - Against the official forecast, ours is clearly better in {len(ours['better'])} ({', '.join(ours['better'])}), clearly worse in {len(ours['worse'])} ({', '.join(ours['worse'])}) and
   level in {len(ours['no clear difference'])} ({', '.join(ours['no clear difference'])}). **So the German win over the grid operators does not carry over to every country.**
 - Part of the wins comes from weak official numbers, not from a strong model: some are off to one side all year: {', '.join(biased)}.
-- The model never sees temperature, which hurts most where homes are heated with electricity, as in France.
+- Why it loses in some countries was not tested. Adding past, already measured temperature (four German cities) was tried for
+  Germany and dropped: the validation error went up from 2.40% to 2.51%. A real weather forecast was not available.
 - The blend is the safe choice: clearly better than the official forecast in {len(mix['better'])} of {len(done)}, clearly worse in {len(mix['worse'])}.
 - Ours beats "same hour last week" in {week} of {len(done)}.
 
