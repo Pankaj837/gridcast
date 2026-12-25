@@ -63,11 +63,29 @@ def test_sun_is_up_at_noon_and_down_at_midnight():
 
 
 def test_only_short_gaps_are_filled():
-    df = pd.DataFrame({"x": [1, np.nan, np.nan, np.nan, 5, np.nan, np.nan, np.nan, np.nan, 10, np.nan]})
+    i = pd.date_range("2020-01-01", periods=11, freq="h", tz="UTC")                     # all on one German day
+    df = pd.DataFrame({"x": [1, np.nan, np.nan, np.nan, 5, np.nan, np.nan, np.nan, np.nan, 10, np.nan]}, index=i)
     out, gaps = clean.fill(df)
-    assert out["x"][:5].tolist() == [1, 2, 3, 4, 5]
-    assert out["x"][5:9].isna().all() and np.isnan(out["x"][10])
+    assert out["x"].iloc[:5].tolist() == [1, 2, 3, 4, 5]
+    assert out["x"].iloc[5:9].isna().all() and np.isnan(out["x"].iloc[10])
     assert gaps["x"] == {"missing": 8, "filled": 3}
+
+
+@pytest.mark.parametrize("missing, changed", [((-3, -2, -1), 0), ((-1, 0), 1)])
+def test_filling_a_gap_never_uses_a_later_german_day(missing, changed):
+    """A short gap at the end of day D-1 (or across its midnight) is filled; changing the first known hour of D after
+    it must move neither the filled hours nor any lag of D."""
+    s = hourly("2019-12-31 23:00", 20)                                                  # starts at German midnight
+    day = features.local_dates(s.index)
+    d = pd.Timestamp("2020-01-15")
+    start = np.flatnonzero(day == d)[0]
+    s.iloc[[start + k for k in missing]] = np.nan
+    later = s.copy()
+    later.iloc[start + changed] = -1e9
+    a, b = (clean.fill(pd.DataFrame({"x": x}))[0]["x"] for x in (s, later))
+    assert a.iloc[start - 3:start + changed].notna().all()
+    pd.testing.assert_series_equal(a.iloc[:start + changed], b.iloc[:start + changed])
+    pd.testing.assert_frame_equal(*(features.lags(x, "x")[day == d] for x in (a, b)))
 
 
 def test_band_is_calibrated_on_daylight_only():
