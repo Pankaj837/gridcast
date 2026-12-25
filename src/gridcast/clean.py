@@ -3,8 +3,10 @@
   data/clean/germany.parquet   load, official day-ahead load forecast, solar, day-ahead price, weather (4 cities)
   data/clean/jaipur.parquet    PV output of 1 kWp (PVGIS model), weather
 
-Gaps of up to 3 hours are filled by straight-line interpolation and counted in data/clean/gaps.json; longer gaps
-stay completely empty (rows are dropped later by whoever needs them).
+Gaps of up to 3 hours are filled and counted in data/clean/gaps.json; longer gaps stay completely empty (rows are
+dropped later by whoever needs them). A gap inside one local day is filled by straight-line interpolation; a gap that
+touches the start or end of a day is filled with the last value before it, so no hour gets a value from a later day
+(the lags of day D would otherwise see D).
 
 Run:  python -m src.gridcast.clean
 """
@@ -23,6 +25,7 @@ OPSD_COLS = {
     "DE_LU_price_day_ahead": "price_eur_mwh",
 }
 MAX_FILL = 3
+TZ = "Europe/Berlin"            # the local day of features.py
 
 
 def weather(place: str) -> pd.DataFrame:
@@ -33,13 +36,17 @@ def weather(place: str) -> pd.DataFrame:
     return w
 
 
-def fill(df: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
+def fill(df: pd.DataFrame, tz: str = TZ) -> tuple[pd.DataFrame, dict]:
+    day = pd.Series(df.index.tz_convert(tz).tz_localize(None).normalize(), index=df.index)     # local day of every hour
     gaps = {}
     for c in df.columns:
         empty = df[c].isna()
         before = int(empty.sum())
         length = empty.groupby((empty != empty.shift()).cumsum()).transform("sum")    # hours in this gap (0 if none)
-        df[c] = df[c].interpolate(limit_area="inside").where(length <= MAX_FILL)
+        known = day.where(~empty)
+        one_day = known.ffill() == known.bfill()          # the values on both sides of the gap are on the same day
+        straight, last = df[c].interpolate(limit_area="inside"), df[c].ffill(limit_area="inside")
+        df[c] = straight.where(one_day, last).where(length <= MAX_FILL)
         gaps[c] = {"missing": before, "filled": before - int(df[c].isna().sum())}
     return df, gaps
 
@@ -60,7 +67,7 @@ def jaipur():
     t = pd.to_datetime(pv["time"], format="%Y%m%d:%H%M", utc=True).dt.floor("h")   # PVGIS stamps hh:30
     pv = pd.DataFrame({"pv_w_per_kwp": pv["P"].astype(float).values, "time": t}).set_index("time")
     d = pv.join(weather("jaipur"), how="left")
-    return fill(d)
+    return fill(d, tz="UTC")                   # india.py cuts days at midnight UTC
 
 
 def main():

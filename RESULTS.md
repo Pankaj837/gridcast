@@ -11,6 +11,12 @@ discharge in the same hour, and solar bands are calibrated and judged on dayligh
 test year was scored a second time. The model type, the settings tried and the split dates did not change; the inputs
 gained the German clock hour next to the UTC hour.
 
+**Gap filling (25 December 2026).** Gaps of up to 3 hours were filled by a straight line to the next known value, even
+when that value was on the next day, so a day's lags could see the day itself. Such gaps are now filled with the last
+value before them. On the downloaded data this changes no German and no Jaipur value (the only filled German hours are 4
+price hours inside two days), so every German and Jaipur figure stands. Among the neighbours it changes 3 training hours
+of Austria in 2015 and some hours of Luxembourg, which is left out; the Austria row was not run again.
+
 ## 1. Load forecast, made at the end of the day before (test year, 8,784 hours)
 
 | Method | Mean abs. error | MAPE | 10-90% band covers |
