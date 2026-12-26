@@ -95,7 +95,8 @@ country's own validation year, nothing newer than the end of D-2). Countries wit
   level in 2 (Belgium, Poland). **So the German win over the grid operators does not carry over to every country.**
 - Part of the wins comes from weak official numbers, not from a strong model: some are off to one side all year: Austria (-2%), Switzerland (+4%), Netherlands (-7%).
 - Why it loses in some countries was not tested. Adding past, already measured temperature (four German cities) was tried for
-  Germany and dropped: the validation error went up from 2.40% to 2.51%. A real weather forecast was not available.
+  Germany in a one-off run and dropped: the validation error went up from 2.40% to 2.51%. That run's code and report are not
+  kept in this repo, so these two numbers cannot be checked from it. A real weather forecast was not available.
 - The blend column was added after the others had been seen. It is the safe choice: clearly better than the official forecast in 7 of 8, clearly worse in 0 (in Netherlands the validation year chose 100% ours, so nothing is mixed there).
 - Ours beats "same hour last week" in 8 of 8.
 
