@@ -7,11 +7,12 @@ from src.gridcast.clean import CLEAN
 pytestmark = pytest.mark.skipif(not (CLEAN / "germany.parquet").exists(), reason="data not downloaded")
 
 
-def test_hourly_index_has_no_holes_or_repeats():
-    for name in ("germany", "jaipur"):
-        d = pd.read_parquet(CLEAN / f"{name}.parquet")
-        full = pd.date_range(d.index[0], d.index[-1], freq="h")
-        assert len(full) == len(d) and not d.index.has_duplicates
+@pytest.mark.parametrize("name", ["germany", pytest.param("jaipur", marks=pytest.mark.skipif(
+    not (CLEAN / "jaipur.parquet").exists(), reason="Jaipur data not downloaded"))])
+def test_hourly_index_has_no_holes_or_repeats(name):
+    d = pd.read_parquet(CLEAN / f"{name}.parquet")
+    full = pd.date_range(d.index[0], d.index[-1], freq="h")
+    assert len(full) == len(d) and not d.index.has_duplicates
 
 
 def test_feature_tables_never_use_the_target_hour():

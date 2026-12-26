@@ -1,11 +1,13 @@
 """Unit tests that need no data."""
 import datetime as dt
+import email.message
+import io
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from src.gridcast import battery, clean, features, forecast
+from src.gridcast import battery, clean, data, features, forecast
 
 
 def test_holidays_include_moving_and_fixed_days():
@@ -246,3 +248,44 @@ def test_holidays_of_the_neighbours():
     assert date(2019, 4, 19) not in holidays("FR", [2019]) and date(2019, 4, 19) in holidays("DK", [2019])      # Good Friday
     assert {date(2020, 6, 11), date(2020, 5, 3)} <= holidays("PL", [2020])                         # Corpus Christi, 3 May
     assert set(HOLIDAYS) == set(NEIGHBOURS) - {"LU"} and MIN_COMPLETE == 0.98
+
+
+def answer(body: bytes, content_type: str):
+    """What urlopen would return, without a network."""
+    r = io.BytesIO(body)
+    r.status, r.headers, r.geturl = 200, email.message.Message(), lambda: "https://example.org/notice"
+    r.headers["Content-Type"] = content_type
+    return r
+
+
+@pytest.mark.parametrize("content_type", ["text/html; charset=UTF-8", "text/csv"])
+def test_a_web_page_is_never_kept_as_data(tmp_path, monkeypatch, content_type):
+    page, csv = b"<!DOCTYPE html>\n<html>temporarily unavailable</html>", b"time,P\n20150101:0030,0.0\n"
+    monkeypatch.setattr(data, "RAW", tmp_path)
+    (tmp_path / "x.csv").write_bytes(page)                                    # kept by an earlier run
+    monkeypatch.setattr(data.urllib.request, "urlopen", lambda *a, **k: answer(page, content_type))
+    with pytest.raises(data.NotData, match="web page instead of data"):
+        data.fetch("x.csv", "https://example.org/x")
+    assert not list(tmp_path.iterdir())
+    monkeypatch.setattr(data.urllib.request, "urlopen", lambda *a, **k: answer(csv, "text/csv"))
+    assert data.fetch("x.csv", "https://example.org/x").read_bytes() == csv
+
+
+def test_only_the_jaipur_solar_file_may_be_unavailable(tmp_path, monkeypatch):
+    down = {"pvgis_jaipur.csv"}
+
+    def fetch(name, url):
+        if name in down:
+            raise data.NotData(name)
+        (tmp_path / name).write_text("a,b\n")
+        return tmp_path / name
+
+    monkeypatch.setattr(data, "RAW", tmp_path)
+    monkeypatch.setattr(data, "EXPECTED", {})
+    monkeypatch.setattr(data, "fetch", fetch)
+    monkeypatch.setattr(data.time, "sleep", lambda s: None)
+    data.main()
+    assert {p.name for p in tmp_path.glob("*.csv")} == set(data.files()) - down
+    down.add("weather_berlin.csv")
+    with pytest.raises(data.NotData, match="berlin"):
+        data.main()

@@ -45,6 +45,9 @@ def daylight(idx):
 
 
 def main():
+    if not (CLEAN / "jaipur.parquet").exists():
+        print("India case: skipped, there is no data/clean/jaipur.parquet; reports/india.json is left as it is")
+        return
     out = {"unit": "W per kWp (PVGIS model output)", "models": {}}
     for weather in (False, True):
         x = table(weather)
