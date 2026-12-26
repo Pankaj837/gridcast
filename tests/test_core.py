@@ -131,7 +131,7 @@ def test_plan_never_charges_and_discharges_in_the_same_hour(fee):
         assert np.minimum(c, d).max() < 1e-6
         assert battery.bill(net, price, c, d, fee) <= battery.bill(net, price, fee=fee) + 1e-6
         soc = s["start_and_end_soc_mwh"] + np.cumsum(c * 0.95 - d / 0.95)
-        assert soc.min() > -1e-6 and soc.max() < s["battery_mwh"] + 1e-6 and abs(soc[-1] - 1) < 1e-6
+        assert soc.min() > -1e-6 and soc.max() < s["battery_mwh"] + 1e-6 and abs(soc[-1] - s["start_and_end_soc_mwh"]) < 1e-6
 
 
 def test_battery_without_capacity_does_nothing():
@@ -145,7 +145,7 @@ def test_bad_battery_inputs_give_clear_errors():
         with pytest.raises(ValueError, match="net load and prices"):
             battery.plan(net, price)
     with pytest.raises(ValueError, match="starting charge"):
-        battery.plan(ok, ok, battery.SITE | {"battery_mwh": 0.0})
+        battery.plan(ok, ok, battery.SITE | {"battery_mwh": 0.0, "start_and_end_soc_mwh": 1.0})
     with pytest.raises(ValueError, match="starting charge"):
         battery.greedy(ok, 5.0)
 
@@ -158,13 +158,15 @@ def day(seed=0):
     return actual + rng.normal(0, 0.25, 24), actual, price                                # forecast, actual, price
 
 
+@pytest.mark.parametrize("midnight", [0.0, 1.0])
 @pytest.mark.parametrize("follow", [False, True])
-def test_hourly_plan_respects_the_battery_and_ends_the_day_at_half(follow):
+def test_hourly_plan_respects_the_battery_and_ends_the_day_where_it_should(follow, midnight):
+    s = battery.SITE | {"start_and_end_soc_mwh": midnight}
     for seed in range(4):
         forecast_, actual, price = day(seed)
-        c, d = battery.replan(forecast_, actual, price, keep=0.8, follow=follow)
-        soc = 1 + np.cumsum(c * 0.95 - d / 0.95)
-        assert soc.min() > -1e-6 and soc.max() < 2 + 1e-6 and abs(soc[-1] - 1) < 1e-6
+        c, d = battery.replan(forecast_, actual, price, s, keep=0.8, follow=follow)
+        soc = midnight + np.cumsum(c * 0.95 - d / 0.95)
+        assert soc.min() > -1e-6 and soc.max() < 2 + 1e-6 and abs(soc[-1] - midnight) < 1e-6
         assert np.minimum(c, d).max() < 1e-6 and max(c.max(), d.max()) < 1 + 1e-6
 
 
@@ -196,14 +198,44 @@ def test_simple_rule_stays_within_limits():
     assert 0 <= soc <= battery.SITE["battery_mwh"]
 
 
-def test_perfect_plan_beats_simple_rule_over_days_that_end_where_they_start():
+def test_perfect_plan_beats_the_simple_rule_on_every_day_that_starts_empty():
     rng = np.random.default_rng(1)
-    for _ in range(10):
-        net = rng.normal(0.2, 0.9, 24)
-        price = rng.normal(50, 30, 24)
-        c, d, soc = battery.greedy(net, 1.0)
-        if abs(soc - 1.0) < 1e-9:                    # same start and end charge: a fair comparison
-            assert battery.bill(net, price, *battery.plan(net, price)) <= battery.bill(net, price, c, d) + 1e-6
+    for _ in range(20):
+        net, price = rng.normal(0.2, 0.9, 24), rng.normal(50, 20, 24).clip(1)
+        c, d, _ = battery.greedy(net, 0.0)
+        assert battery.bill(net, price, *battery.plan(net, price)) <= battery.bill(net, price, c, d) + 1e-6
+
+
+def test_best_possible_is_an_upper_bound_for_daily_plans(monkeypatch):
+    """On 20 made-up days: the whole-period plan saves at least as much as a perfect plan per day, for any midnight charge."""
+    i = pd.date_range("2019-09-30 22:00", periods=480, freq="h", tz="UTC")                  # German midnight
+    rng = np.random.default_rng(2)
+    d = pd.DataFrame({"load_mw": rng.normal(100, 20, 480), "solar_share": rng.uniform(0, 0.8, 480),
+                      "price_eur_mwh": rng.normal(40, 30, 480)}, index=i)
+    monkeypatch.setattr(battery, "germany", lambda: d)
+    for level in (0.0, 1.0):
+        s = battery.SITE | {"start_and_end_soc_mwh": level}
+        _, _, load, solar = battery.site(d, s, features.TEST)
+        net, price = (load - solar).to_numpy().reshape(20, 24), d["price_eur_mwh"].to_numpy().reshape(20, 24)
+        daily = sum(battery.bill(n, p) - battery.bill(n, p, *battery.plan(n, p, s)) for n, p in zip(net, price))
+        assert battery.best_possible(s) >= daily - 1e-6
+
+
+def test_correcting_the_official_forecast_uses_nothing_newer_than_two_days_before():
+    y = hourly("2019-12-31 23:00", 40)
+    official = y * 0.9                                                                  # always 10% too low
+    fixed = forecast.corrected(y, official, 7)
+    assert np.allclose(fixed.dropna(), y[fixed.notna()]) and fixed.notna().sum() > 24 * 25
+    day, d = features.local_dates(y.index), pd.Timestamp("2020-01-20")
+    later = y.copy()
+    later[day >= d - pd.Timedelta(days=1)] *= 5                                          # change D-1 and everything after
+    pd.testing.assert_series_equal(fixed[day == d], forecast.corrected(later, official, 7)[day == d])
+
+
+def test_resampled_years_are_made_of_runs_of_days():
+    p = forecast.block_picks(366, 28, n=50)
+    assert p.shape == (50, 366) and p.min() >= 0 and p.max() <= 365
+    assert ((np.diff(p, axis=1) % 366) == 1).mean() > 0.95
 
 
 def test_holidays_of_the_neighbours():

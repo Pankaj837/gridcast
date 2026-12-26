@@ -19,6 +19,7 @@ def test_results_and_readme_match_reports():
 def test_perfect_foresight_is_the_best_plan():
     from src.gridcast.make_results import load
     m = load("battery")["methods"]
-    best = m["perfect foresight (upper bound)"]["bill_eur"]
+    best = m["perfect foresight, one day at a time"]["bill_eur"]
     planned = [v["bill_eur"] for k, v in m.items() if k not in ("simple rule", "no battery")]
     assert all(b >= best - 1e-6 for b in planned)
+    assert all(v["share_of_best_possible"] <= 1 for v in m.values())

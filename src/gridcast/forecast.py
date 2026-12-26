@@ -1,7 +1,8 @@
 """Stages 1-2: day-ahead forecasts of German load and solar. Settings are chosen on the validation year; the test year
-(Oct 2019 - Sep 2020) is scored once.
+(Oct 2019 - Sep 2020) only scores the result.
 
-Load baselines: same hour last week, same hour yesterday, and the OFFICIAL ENTSO-E day-ahead forecast.
+Load baselines: same hour last week, same hour yesterday, the OFFICIAL ENTSO-E day-ahead forecast, and that forecast with
+its recent error corrected.
 Solar baseline: yesterday's same-hour share of capacity.
 Model: LightGBM, point (median) plus 10% and 90% quantiles, each with and without observed weather.
 
@@ -81,14 +82,27 @@ def widen(pred, y_val, target=0.8, daylight=None):
     return k
 
 
-def fair_vs_official(y, fair, official, days, n=2000, seed=0):
-    """MAPE of both forecasts by month, and a 95% bootstrap range (whole days resampled) of the difference."""
+def block_picks(days, block, n=2000, seed=0):
+    """`n` resampled years as day numbers, drawn in runs of `block` days: errors of nearby days are alike, so drawing single
+    days would make a 95% range too narrow. Runs that pass the last day continue at the first."""
+    starts = np.random.default_rng(seed).integers(0, days, (n, -(-days // block)))
+    return ((starts[:, :, None] + np.arange(block)) % days).reshape(n, -1)[:, :days]
+
+
+def corrected(y, official, window):
+    """The official forecast times its average actual/official ratio at the same clock hour over `window` days, the last
+    one being D-2: a correction anyone could make the day before, without a model."""
+    ratio = y / official
+    return official * pd.concat([lag(ratio, k) for k in range(2, window + 2)], axis=1).mean(axis=1)
+
+
+def fair_vs_official(y, fair, official, days, block=28):
+    """MAPE of both forecasts by month, and a 95% bootstrap range (runs of `block` days resampled) of the difference."""
     e = pd.DataFrame({"fair": 100 * np.abs(y - fair) / y, "official": 100 * np.abs(y - official) / y}).dropna()
     days = days[y.index.isin(e.index)]
     month = e.groupby([days.year, days.month]).mean()
     g = e.assign(hours=1).groupby(days).sum().to_numpy()             # per day: two error sums and the hour count
-    rng = np.random.default_rng(seed)
-    pick = g[rng.integers(0, len(g), (n, len(g)))].sum(axis=1)
+    pick = g[block_picks(len(g), block)].sum(axis=1)
     diff = (pick[:, 0] - pick[:, 1]) / pick[:, 2]
     return {"mape_pct_by_month": [{"month": f"{a}-{b:02d}", "fair": float(r.fair), "official": float(r.official)}
                                   for (a, b), r in month.iterrows()],
@@ -140,6 +154,8 @@ def main():
                 sun = daylight(te.index)
                 r["p10_p90_coverage_daylight"] = coverage(y[sun], te[sun])
                 r["daylight_hours"] = int(sun.sum())
+            month = local_dates(te.index).month
+            r["p10_p90_coverage_by_month"] = {int(m): coverage(y[month == m], te[month == m]) for m in range(1, 13)}
             r["pinball_mean"] = float(np.mean([pinball(y, te[f"q{int(a * 100)}"].to_numpy(), a) for a in QUANTILES]))
             res[name] = r
             keep[(target, weather)] = pred
@@ -159,6 +175,15 @@ def main():
             res["blend of that forecast and the official one"] = scores(y[ok], mix.to_numpy()[ok]) | {
                 "weight_of_ours_chosen_on_validation": w, "hours": int(ok.sum())}
             print(target, "blend", w, res["blend of that forecast and the official one"], flush=True)
+            y_all, va_y = d[unit_col], d.loc[va.index, unit_col]
+            tried = {n: scores(va_y, corrected(y_all, off, n).loc[va.index])["mape_pct"] for n in (7, 14, 28)}
+            window = min(tried, key=tried.get)
+            fixed = corrected(y_all, off, window).loc[te.index]
+            ok = fixed.notna().to_numpy()
+            res["official forecast, its recent error corrected"] = scores(y[ok], fixed.to_numpy()[ok]) | {
+                "window_days_chosen_on_validation": window, "validation_mape_pct": tried,
+                "validation_mape_pct_of_ours": scores(va_y, va)["mape_pct"], "hours": int(ok.sum())}
+            print(target, "corrected official", res["official forecast, its recent error corrected"], flush=True)
             versus = fair_vs_official(d.loc[te.index, unit_col], te["q50"], d["official_load_forecast_mw"].loc[te.index],
                                       local_dates(te.index))
         te_idx = keep[(target, False)]["test"].index

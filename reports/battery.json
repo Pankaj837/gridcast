@@ -5,9 +5,32 @@
   "battery_mwh": 2.0,
   "battery_mw": 1.0,
   "efficiency_each_way": 0.95,
-  "start_and_end_soc_mwh": 1.0,
+  "start_and_end_soc_mwh": 0.0,
   "grid_fee_eur_mwh": 50.0
  },
+ "midnight_charge_validation": [
+  {
+   "midnight_charge_mwh": 0.0,
+   "saved_eur": 16177.580965858173
+  },
+  {
+   "midnight_charge_mwh": 0.25,
+   "saved_eur": 15743.130201777325
+  },
+  {
+   "midnight_charge_mwh": 0.5,
+   "saved_eur": 15273.10203560653
+  },
+  {
+   "midnight_charge_mwh": 1.0,
+   "saved_eur": 14170.028442921703
+  },
+  {
+   "midnight_charge_mwh": 1.5,
+   "saved_eur": 12251.199591047647
+  }
+ ],
+ "best_possible_saving_eur": 17644.857713524136,
  "days": 366,
  "first_day": "2019-10-01",
  "last_day": "2020-09-30",
@@ -20,42 +43,42 @@
    {
     "keep": 0.0,
     "follow": false,
-    "bill_eur": 653370.2782223853
+    "bill_eur": 651362.7256994488
    },
    {
     "keep": 0.0,
     "follow": true,
-    "bill_eur": 652846.3098021727
+    "bill_eur": 650829.9850442738
    },
    {
     "keep": 0.5,
     "follow": false,
-    "bill_eur": 653155.3713027264
+    "bill_eur": 651135.1688948284
    },
    {
     "keep": 0.5,
     "follow": true,
-    "bill_eur": 652707.2578282473
+    "bill_eur": 650704.2554481801
    },
    {
     "keep": 0.8,
     "follow": false,
-    "bill_eur": 653002.2467805902
+    "bill_eur": 650995.037306284
    },
    {
     "keep": 0.8,
     "follow": true,
-    "bill_eur": 652638.869867357
+    "bill_eur": 650638.4019081064
    },
    {
     "keep": 0.95,
     "follow": false,
-    "bill_eur": 652945.0899407235
+    "bill_eur": 650944.7077791694
    },
    {
     "keep": 0.95,
     "follow": true,
-    "bill_eur": 652629.4171402181
+    "bill_eur": 650630.722827214
    }
   ]
  },
@@ -67,88 +90,104 @@
     0.0,
     0.0
    ],
-   "share_of_perfect_saving": 0.0
+   "share_of_best_possible": 0.0
   },
   "simple rule": {
-   "bill_eur": 577841.5080851873,
-   "saved_eur": 1754.8945126147619,
+   "bill_eur": 577920.3028699788,
+   "saved_eur": 1676.099727823158,
    "saved_eur_95": [
-    1152.8536815225475,
-    2451.984294921992
+    825.7573722597901,
+    2747.593878437546
    ],
-   "share_of_perfect_saving": 0.11447377788793618
+   "share_of_best_possible": 0.09499083274207924
   },
-  "perfect foresight (upper bound)": {
-   "bill_eur": 564266.3021591434,
-   "saved_eur": 15330.100438658637,
+  "perfect foresight, one day at a time": {
+   "bill_eur": 562043.1566074551,
+   "saved_eur": 17553.24599034694,
    "saved_eur_95": [
-    14033.609273339249,
-    16684.993328100772
+    15262.498453974196,
+    20120.57721863018
    ],
-   "share_of_perfect_saving": 1.0
+   "share_of_best_possible": 0.9948080214267198
   },
   "our forecast (no weather)": {
-   "bill_eur": 565353.5014601764,
-   "saved_eur": 14242.90113762566,
+   "bill_eur": 563119.3270434866,
+   "saved_eur": 16477.0755543154,
    "saved_eur_95": [
-    12989.79375081839,
-    15655.654164919113
+    14232.145757982904,
+    19027.17821741401
    ],
-   "share_of_perfect_saving": 0.9290807450751376
+   "share_of_best_possible": 0.9338174227206336
   },
   "our forecast, re-planned every hour": {
-   "bill_eur": 564385.103321028,
-   "saved_eur": 15211.299276774198,
+   "bill_eur": 562157.543909268,
+   "saved_eur": 17438.858688534077,
    "saved_eur_95": [
-    13891.878643387783,
-    16562.903190879868
+    15176.933162010002,
+    19991.481774005002
    ],
-   "share_of_perfect_saving": 0.9922504642184306
+   "share_of_best_possible": 0.9883252657326804
   },
   "our forecast + observed weather (optimistic)": {
-   "bill_eur": 565122.719990355,
-   "saved_eur": 14473.682607447075,
+   "bill_eur": 562893.5125241717,
+   "saved_eur": 16702.890073630406,
    "saved_eur_95": [
-    13167.393311344613,
-    15903.16365278068
+    14497.639306162782,
+    19240.855917348148
    ],
-   "share_of_perfect_saving": 0.944134884527443
+   "share_of_best_possible": 0.9466151750732597
   },
   "naive: same hour last week": {
-   "bill_eur": 565832.8618111231,
-   "saved_eur": 13763.540786678988,
+   "bill_eur": 563502.1310411806,
+   "saved_eur": 16094.271556621512,
    "saved_eur_95": [
-    12512.994040702417,
-    15113.341585672179
+    13893.652797602814,
+    18628.599764401566
    ],
-   "share_of_perfect_saving": 0.8978115206584569
+   "share_of_best_possible": 0.912122490185106
   },
   "same hour last week, re-planned every hour": {
-   "bill_eur": 564555.8341162937,
-   "saved_eur": 15040.568481508375,
+   "bill_eur": 562297.2661845405,
+   "saved_eur": 17299.136413261636,
    "saved_eur_95": [
-    13678.996015402314,
-    16454.75440588125
+    15037.178009403047,
+    19866.32216299499
    ],
-   "share_of_perfect_saving": 0.9811134990074731
+   "share_of_best_possible": 0.9804066824524452
   },
   "official load forecast + yesterday's solar": {
-   "bill_eur": 565403.0390276411,
-   "saved_eur": 14193.363570160973,
+   "bill_eur": 563134.2512903614,
+   "saved_eur": 16462.151307440723,
    "saved_eur_95": [
-    12949.139901045515,
-    15558.868540070254
+    14213.401758010476,
+    19032.252383742685
    ],
-   "share_of_perfect_saving": 0.9258493528436968
+   "share_of_best_possible": 0.9329716098998684
   },
-  "prices only (no load or solar forecast)": {
-   "bill_eur": 577073.1563460976,
-   "saved_eur": 2523.2462517043855,
+  "one constant number (average of the year before)": {
+   "bill_eur": 564442.9636596618,
+   "saved_eur": 15153.438938140232,
    "saved_eur_95": [
-    1572.818673083268,
-    3610.859310089042
+    12985.5714450942,
+    17676.423589862734
    ],
-   "share_of_perfect_saving": 0.16459424136200676
+   "share_of_best_possible": 0.8588019911617467
+  }
+ },
+ "our_forecast_saves_more_than": {
+  "naive: same hour last week": {
+   "eur": 382.8039976938933,
+   "eur_95": [
+    143.4687077483891,
+    641.2741576507741
+   ]
+  },
+  "official load forecast + yesterday's solar": {
+   "eur": 14.924246874680648,
+   "eur_95": [
+    -89.38443993448193,
+    127.10870086929995
+   ]
   }
  }
 }

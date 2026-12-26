@@ -15,7 +15,16 @@ gained the German clock hour next to the UTC hour.
 when that value was on the next day, so a day's lags could see the day itself. Such gaps are now filled with the last
 value before them. On the downloaded data this changes no German and no Jaipur value (the only filled German hours are 4
 price hours inside two days), so every German and Jaipur figure stands. Among the neighbours it changes 3 training hours
-of Austria in 2015 and some hours of Luxembourg, which is left out; the Austria row was not run again.
+of Austria in 2015 and some hours of Luxembourg, which is left out; the table of countries was run again.
+
+**Second review (26 December 2026).** Four things changed after the test year had been seen, none of them in the forecasting model:
+- "Perfect foresight" had to leave the battery half full every midnight, so it was not the best possible, and "99% of
+  perfect" said too much. Savings are now compared with one plan for the whole year that knows everything: a true upper bound.
+- The charge at midnight was fixed at half full without testing. It is now the level that saves most on the validation year
+  (empty). That raises every plan's savings; the earlier figure for our forecast, re-planned every hour, was 15,211 EUR.
+- 95% ranges now resample runs of days (28 for forecasts, 14 for money), because errors of nearby days are alike.
+  Resampling single days had made the win over the official forecast look certain.
+- Two harder baselines were added: the official forecast with its recent error corrected, and a battery plan from one constant number.
 
 ## 1. Load forecast, made at the end of the day before (test year, 8,784 hours)
 
@@ -25,6 +34,7 @@ of Austria in 2015 and some hours of Luxembourg, which is left out; the Austria 
 | LightGBM + observed weather (optimistic) | 1,101 MW | 2.09% | 78.1% |
 | LightGBM, no weather, data only to end of D-2 | 1,377 MW | 2.64% | - |
 | blend of that forecast and the official one | 1,305 MW | 2.49% | - |
+| official forecast, its recent error corrected | 1,355 MW | 2.55% | - |
 | same hour last week | 2,367 MW | 4.54% | - |
 | same hour yesterday | 4,108 MW | 7.75% | - |
 | official ENTSO-E day-ahead forecast | 1,563 MW | 2.93% | - |
@@ -39,9 +49,16 @@ the validation year to do so.
 **Both together.** The "blend" row mixes the two forecasts that exist on D-1, 80% ours and the rest official (the weight
 with the lowest error on the validation year): 2.49%, better than either one alone.
 
-**How sure is the win over the official forecast?** The difference is -0.29 points of MAPE, 95% range -0.49 to
--0.08 (days resampled; negative means ours is better). It does not hold in every month: the official forecast was
-better in 5 of 12 months.
+**A harder baseline.** The official forecast is off to one side for weeks at a time. Multiplying it by its average actual/official ratio at
+the same clock hour over the last 28 days (ending at D-2; window chosen on the validation year) needs no machine learning and gives
+2.55%: **better than our model alone (2.64%)** on the test year, though not on the validation year (2.67% against 2.40%).
+The blend is still the best of all.
+
+**How sure is the win over the official forecast?** The difference is -0.29 points of MAPE, 95% range -0.66 to
++0.09 (runs of 28 days resampled; negative means ours is better), so **one year is not enough to call it a sure win**. The first six months
+average -0.86 points, the last six +0.28; the official forecast was better in 5 of 12 months.
+
+The 10-90% band covers 79% over the year but not evenly: from 65% in the worst month to 90% in the best.
 
 | Month | Ours, data only to end of D-2 | Official |
 |---|---|---|
@@ -63,23 +80,23 @@ better in 5 of 12 months.
 The same recipe, unchanged except for public holidays, on Germany's neighbours (same dates, settings chosen on each
 country's own validation year, nothing newer than the end of D-2). Countries with less than 98% of the data are left out (Luxembourg).
 
-| Country | Ours | Official | Difference in points, 95% range | Blend | Same hour last week |
+| Country | Ours | Official | Difference in points, 95% range (28-day runs) | Blend | Same hour last week |
 |---|---|---|---|---|---|
-| Austria | 3.17% | 4.75% | -1.85 to -1.30 | 3.11% (95% ours) | 4.84% |
-| Belgium | 3.46% | 3.46% | -0.22 to +0.22 | 3.15% (25% ours) | 4.59% |
-| Switzerland | 4.92% | 7.79% | -3.19 to -2.51 | 4.87% (95% ours) | 6.14% |
-| Czechia | 2.63% | 1.99% | +0.44 to +0.85 | 1.90% (50% ours) | 4.62% |
-| Denmark | 2.70% | 1.16% | +1.40 to +1.69 | 1.14% (5% ours) | 4.06% |
-| France | 3.90% | 1.92% | +1.67 to +2.30 | 1.83% (10% ours) | 6.03% |
-| Netherlands | 3.88% | 12.59% | -9.43 to -8.01 | 3.88% (100% ours) | 4.68% |
-| Poland | 2.19% | 2.43% | -0.42 to -0.06 | 1.93% (45% ours) | 3.97% |
+| Austria | 3.12% | 4.75% | -2.28 to -0.96 | 3.06% (95% ours) | 4.84% |
+| Belgium | 3.46% | 3.46% | -0.56 to +0.51 | 3.15% (25% ours) | 4.59% |
+| Switzerland | 4.92% | 7.79% | -3.71 to -2.07 | 4.87% (95% ours) | 6.14% |
+| Czechia | 2.63% | 1.99% | +0.36 to +0.96 | 1.90% (50% ours) | 4.62% |
+| Denmark | 2.70% | 1.16% | +1.25 to +1.86 | 1.14% (5% ours) | 4.06% |
+| France | 3.90% | 1.92% | +1.27 to +2.74 | 1.83% (10% ours) | 6.03% |
+| Netherlands | 3.88% | 12.59% | -11.30 to -6.19 | 3.88% (100% ours) | 4.68% |
+| Poland | 2.19% | 2.43% | -0.51 to +0.06 | 1.93% (45% ours) | 3.97% |
 
-- Against the official forecast, ours is clearly better in 4 (Austria, Switzerland, Netherlands, Poland), clearly worse in 3 (Czechia, Denmark, France) and
-  level in 1 (Belgium). **So the German win over the grid operators does not carry over to every country.**
+- Against the official forecast, ours is clearly better in 3 (Austria, Switzerland, Netherlands), clearly worse in 3 (Czechia, Denmark, France) and
+  level in 2 (Belgium, Poland). **So the German win over the grid operators does not carry over to every country.**
 - Part of the wins comes from weak official numbers, not from a strong model: some are off to one side all year: Austria (-2%), Switzerland (+4%), Netherlands (-7%).
 - Why it loses in some countries was not tested. Adding past, already measured temperature (four German cities) was tried for
   Germany and dropped: the validation error went up from 2.40% to 2.51%. A real weather forecast was not available.
-- The blend is the safe choice: clearly better than the official forecast in 7 of 8, clearly worse in 0.
+- The blend column was added after the others had been seen. It is the safe choice: clearly better than the official forecast in 7 of 8, clearly worse in 0 (in Netherlands the validation year chose 100% ours, so nothing is mixed there).
 - Ours beats "same hour last week" in 8 of 8.
 
 ## 2. Solar forecast (Germany, test year)
@@ -102,57 +119,64 @@ Site (assumed, fixed before testing): average load 1.0 MW with the German load s
 2.0 MWp solar with the German solar shape, battery 2.0 MWh / 1.0 MW,
 95% efficiency each way. Buying costs the day-ahead price + 50 EUR/MWh; selling
 earns the price. Each day's plan is a linear program made at German midnight, when that day's prices are known and no
-later ones are; the bill is paid on what really happened. 366 test days (2019-10-01 to 2020-09-30).
+later ones are, and leaves the battery at 0 MWh at midnight; the bill is paid on what really happened. 366 test days (2019-10-01 to 2020-09-30).
 
-| Plan made from | Bill for the year | Saved vs no battery (95% range) | Share of the perfect-foresight saving |
+The midnight level was chosen on the validation year (saved there by our forecast: 0 MWh: 16,178 EUR, 0.25 MWh: 15,743 EUR, 0.5 MWh: 15,273 EUR, 1 MWh: 14,170 EUR, 1.5 MWh: 12,251 EUR).
+
+"Best possible" is one plan for the whole year that knows every price, load and solar value in advance and may keep charge over
+midnight: 17,645 EUR. Nobody can beat it. "Perfect foresight, one day at a time" knows everything about one day only.
+
+| Plan made from | Bill for the year | Saved vs no battery (95% range) | Share of the best possible saving |
 |---|---|---|---|
 | no battery | 579,596 EUR | 0 EUR (0 EUR - 0 EUR) | 0% |
-| simple rule | 577,842 EUR | 1,755 EUR (1,153 EUR - 2,452 EUR) | 11% |
-| prices only (no load or solar forecast) | 577,073 EUR | 2,523 EUR (1,573 EUR - 3,611 EUR) | 16% |
-| naive: same hour last week | 565,833 EUR | 13,764 EUR (12,513 EUR - 15,113 EUR) | 90% |
-| official load forecast + yesterday's solar | 565,403 EUR | 14,193 EUR (12,949 EUR - 15,559 EUR) | 93% |
-| our forecast (no weather) | 565,354 EUR | 14,243 EUR (12,990 EUR - 15,656 EUR) | 93% |
-| same hour last week, re-planned every hour | 564,556 EUR | 15,041 EUR (13,679 EUR - 16,455 EUR) | 98% |
-| our forecast, re-planned every hour | 564,385 EUR | 15,211 EUR (13,892 EUR - 16,563 EUR) | 99% |
-| our forecast + observed weather (optimistic) | 565,123 EUR | 14,474 EUR (13,167 EUR - 15,903 EUR) | 94% |
-| perfect foresight (upper bound) | 564,266 EUR | 15,330 EUR (14,034 EUR - 16,685 EUR) | 100% |
+| simple rule | 577,920 EUR | 1,676 EUR (826 EUR - 2,748 EUR) | 9% |
+| one constant number (average of the year before) | 564,443 EUR | 15,153 EUR (12,986 EUR - 17,676 EUR) | 86% |
+| naive: same hour last week | 563,502 EUR | 16,094 EUR (13,894 EUR - 18,629 EUR) | 91% |
+| official load forecast + yesterday's solar | 563,134 EUR | 16,462 EUR (14,213 EUR - 19,032 EUR) | 93% |
+| our forecast (no weather) | 563,119 EUR | 16,477 EUR (14,232 EUR - 19,027 EUR) | 93% |
+| same hour last week, re-planned every hour | 562,297 EUR | 17,299 EUR (15,037 EUR - 19,866 EUR) | 98% |
+| our forecast, re-planned every hour | 562,158 EUR | 17,439 EUR (15,177 EUR - 19,991 EUR) | 99% |
+| our forecast + observed weather (optimistic) | 562,894 EUR | 16,703 EUR (14,498 EUR - 19,241 EUR) | 95% |
+| perfect foresight, one day at a time | 562,043 EUR | 17,553 EUR (15,262 EUR - 20,121 EUR) | 99% |
 
-- Most of the money comes from moving energy to expensive hours, but that only works when the plan also knows
-  roughly how much the site will need: "prices only" captures 16%.
-- Our forecast captures 93%; last week's numbers capture 90%.
-  The gap between good and naive forecasts is small in money here, which is itself a finding: for this site, a
-  battery plan is forgiving of forecast errors.
-- **Re-planning every hour** closes most of what is left: 99.2% of the perfect saving. Each hour the plan is
+- Most of the money comes from moving energy to expensive hours. Even a plan that expects the same constant number every
+  hour captures 86%.
+- Our forecast captures 93%. It saves 383 EUR a year more than last week's numbers (95% range 143 to 641) and
+  15 EUR more than the official load forecast with yesterday's solar (-89 to 127: no measurable difference).
+  **A better forecast is worth little money here**: for this site, a battery plan is forgiving of forecast errors.
+- The simple rule can hardly act: this site rarely has surplus solar to store.
+- **Re-planning every hour** closes most of what is left: 98.8% of the best possible saving (a perfect plan per day: 99.5%). Each hour the plan is
   made again from the battery's real state and the load and solar measured so far, and when the plan wants nothing from
   the grid the battery follows the site's meter. The last forecast error fades by a factor 0.95 per hour (chosen on
-  the validation year). Even last week's numbers reach 98.1% this way, so good control matters more than
+  the validation year). Even last week's numbers reach 98.0% this way, so good control matters more than
   a good forecast here.
 - These euros depend on the assumed site and fee; they show the method, not a business case.
 
 ### Does it depend on the assumptions?
 
-Same test year, other grid fees and battery sizes (power 1 MW, half full at midnight). Share of the perfect-foresight
+Same test year, other grid fees and battery sizes (power 1 MW, empty at midnight). Share of the best possible
 saving captured (the first four use one plan per day):
 
-| Grid fee (EUR/MWh) | Battery (MWh) | Perfect saving | Simple rule | Prices only | Last week | Our forecast | Our forecast, re-planned every hour |
+| Grid fee (EUR/MWh) | Battery (MWh) | Best possible saving | Simple rule | Constant number | Last week | Our forecast | Our forecast, re-planned every hour |
 |---|---|---|---|---|---|---|---|
-| 0 | 1 | 11,583 EUR | 2% | 100% | 100% | 100% | **100.0%** |
-| 0 | 2 | 20,762 EUR | 2% | 100% | 100% | 100% | **100.0%** |
-| 0 | 4 | 31,796 EUR | 1% | 100% | 100% | 100% | **100.0%** |
-| 25 | 1 | 10,042 EUR | 9% | 45% | 94% | 96% | **99.4%** |
-| 25 | 2 | 17,502 EUR | 6% | 44% | 94% | 97% | **99.5%** |
-| 25 | 4 | 26,180 EUR | 4% | 45% | 95% | 97% | **99.7%** |
-| 50 | 1 | 9,081 EUR | 16% | 18% | 89% | 91% | **98.6%** |
-| 50 | 2 | 15,330 EUR | 11% | 16% | 90% | 93% | **99.2%** |
-| 50 | 4 | 22,546 EUR | 8% | 17% | 91% | 94% | **99.6%** |
-| 100 | 1 | 7,912 EUR | 33% | 4% | 79% | 82% | **96.0%** |
-| 100 | 2 | 12,370 EUR | 25% | 3% | 83% | 86% | **97.3%** |
-| 100 | 4 | 17,355 EUR | 19% | 2% | 87% | 89% | **98.6%** |
+| 0 | 1 | 12,790 EUR | 2% | 97% | 97% | 97% | **97.4%** |
+| 0 | 2 | 22,742 EUR | 2% | 99% | 99% | 99% | **98.8%** |
+| 0 | 4 | 36,671 EUR | 1% | 99% | 99% | 99% | **99.4%** |
+| 25 | 1 | 11,312 EUR | 7% | 90% | 93% | 95% | **97.9%** |
+| 25 | 2 | 19,770 EUR | 5% | 91% | 95% | 96% | **98.9%** |
+| 25 | 4 | 31,012 EUR | 3% | 90% | 95% | 97% | **98.8%** |
+| 50 | 1 | 10,361 EUR | 14% | 83% | 89% | 91% | **98.1%** |
+| 50 | 2 | 17,645 EUR | 9% | 86% | 91% | 93% | **98.8%** |
+| 50 | 4 | 27,057 EUR | 6% | 85% | 91% | 94% | **98.0%** |
+| 100 | 1 | 9,209 EUR | 28% | 75% | 80% | 83% | **95.9%** |
+| 100 | 2 | 14,633 EUR | 20% | 80% | 85% | 87% | **96.5%** |
+| 100 | 4 | 21,344 EUR | 14% | 76% | 84% | 87% | **94.0%** |
 
-With no fee, buying and selling cost the same, so the plan needs only prices and every forecast does equally well.
+With no fee, buying and selling cost the same, so the plan needs only prices and every forecast does equally well
+(what is missing to 100% there is the charge a year-long plan may keep over midnight).
 The higher the fee, the more a load and solar forecast is worth. With a fee, our forecast beats last week's numbers in
-9 of 9 settings (difference 1.5 to 3.6 points). Re-planned every hour, it captures
-96.0% to 100.0% in every setting.
+9 of 9 settings (difference 1.4 to 3.0 points). Re-planned every hour, it captures
+94.0% to 99.4%, depending on the setting.
 
 ## 4. India case: solar in Jaipur (2023 test year)
 
