@@ -18,7 +18,7 @@ value before them. On the downloaded data this changes no German and no Jaipur v
 price hours inside two days), so every German and Jaipur figure stands. Among the neighbours it changes 3 training hours
 of Austria in 2015 and some hours of Luxembourg, which is left out; the table of countries was run again.
 
-**Second review (26 December 2026).** Four things changed after the test year had been seen, none of them in the forecasting model:
+**Changes made after the test year was seen (26 December 2026).** Four things changed after the test year had been seen, none of them in the forecasting model:
 - "Perfect foresight" had to leave the battery half full every midnight, so it was not the best possible, and "99% of
   perfect" said too much. Savings are now compared with one plan for the whole year that knows everything: a true upper bound.
 - The charge at midnight was fixed at half full without testing. It is now the level that saves most on the validation year
