@@ -40,7 +40,8 @@ forecast is hard to beat. The win over the official forecast is not certain from
 
 ![Demo: one test day - load and solar forecasts with their bands, the price, the battery plan and the bill](assets/demo.jpg)
 
-*One sunny spring day in the demo. It is a good day for the battery: half of all days save less than 38 EUR.*
+*One sunny spring day in the demo. It is a good day for the battery: with our plan re-made every hour, half of the test year's days save less
+than 38 EUR.*
 
 ## What it does
 

@@ -112,7 +112,8 @@ demand drop of spring 2020, which is kept in. A "day" is a German local day, the
 
 **Correction (20 December 2026).** The first version cut days at midnight UTC. A review found that its battery plans then
 used one or two prices per day that the auction had not published yet, which made the savings about 6% too high (15,102
-EUR instead of the figure below). Days are now German local days everywhere, the battery can no longer charge and
+EUR instead of 14,243 EUR, both with the battery half full at midnight).
+Days are now German local days everywhere, a day's plan can no longer charge and
 discharge in the same hour, and solar bands are calibrated and judged on daylight hours. Because of these fixes the
 test year was scored a second time. The model type, the settings tried and the split dates did not change; the inputs
 gained the German clock hour next to the UTC hour.
@@ -151,7 +152,7 @@ with the lowest error on the validation year): {mix['mape_pct']:.2f}%, better th
 **A harder baseline.** The official forecast is off to one side for weeks at a time. Multiplying it by its average actual/official ratio at
 the same clock hour over the last {fixed['window_days_chosen_on_validation']} days (ending at D-2; window chosen on the validation year) needs no machine learning and gives
 {fixed['mape_pct']:.2f}%: **{"better than" if fixed["mape_pct"] < fair["mape_pct"] else "not better than"} our model alone ({fair['mape_pct']:.2f}%)** on the test year, though not on the validation year ({fixed['validation_mape_pct'][str(fixed['window_days_chosen_on_validation'])]:.2f}% against {fixed['validation_mape_pct_of_ours']:.2f}%).
-The blend is still the best of all.
+The blend is still the best of the forecasts that exist on D-1.
 
 **How sure is the win over the official forecast?** The difference is {versus['difference_points']:+.2f} points of MAPE, 95% range {lo:+.2f} to
 {hi:+.2f} (runs of 28 days resampled; negative means ours is better){", so **one year is not enough to call it a sure win**" if hi > 0 else ""}. The first six months
@@ -186,7 +187,8 @@ later ones are, and leaves the battery at {s['start_and_end_soc_mwh']:g} MWh at 
 The midnight level was chosen on the validation year (saved there by our forecast: {tried}).
 
 "Best possible" is one plan for the whole year that knows every price, load and solar value in advance and may keep charge over
-midnight: {eur(best)}. Nobody can beat it. "Perfect foresight, one day at a time" knows everything about one day only.
+midnight: {eur(best)}. Nobody can beat it. It may even charge and discharge in the same hour, which a real battery cannot,
+so it is slightly higher than any real plan could reach. "Perfect foresight, one day at a time" knows everything about one day only.
 
 | Plan made from | Bill for the year | Saved vs no battery (95% range) | Share of the best possible saving |
 |---|---|---|---|
@@ -217,7 +219,8 @@ saving captured (the first four use one plan per day):
                  f"{pct(r['our forecast (no weather)'], 0)} | **{pct(r['our forecast, re-planned every hour'], 1)}** |" for r in sens) + f"""
 
 With no fee, buying and selling cost the same, so the plan needs only prices and every forecast does equally well
-(what is missing to 100% there is the charge a year-long plan may keep over midnight).
+(what is missing to 100% there is mostly the charge a year-long plan may keep over midnight; the rest is that the best possible
+plan may charge and discharge in the same hour).
 The higher the fee, the more a load and solar forecast is worth. With a fee, our forecast beats last week's numbers in
 {wins} of {len(gaps)} settings (difference {100 * min(gaps):.1f} to {100 * max(gaps):.1f} points). Re-planned every hour, it captures
 {pct(min(r['our forecast, re-planned every hour'] for r in sens), 1)} to {pct(max(r['our forecast, re-planned every hour'] for r in sens), 1)}, depending on the setting.

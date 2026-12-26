@@ -6,7 +6,8 @@ demand drop of spring 2020, which is kept in. A "day" is a German local day, the
 
 **Correction (20 December 2026).** The first version cut days at midnight UTC. A review found that its battery plans then
 used one or two prices per day that the auction had not published yet, which made the savings about 6% too high (15,102
-EUR instead of the figure below). Days are now German local days everywhere, the battery can no longer charge and
+EUR instead of 14,243 EUR, both with the battery half full at midnight).
+Days are now German local days everywhere, a day's plan can no longer charge and
 discharge in the same hour, and solar bands are calibrated and judged on daylight hours. Because of these fixes the
 test year was scored a second time. The model type, the settings tried and the split dates did not change; the inputs
 gained the German clock hour next to the UTC hour.
@@ -52,7 +53,7 @@ with the lowest error on the validation year): 2.49%, better than either one alo
 **A harder baseline.** The official forecast is off to one side for weeks at a time. Multiplying it by its average actual/official ratio at
 the same clock hour over the last 28 days (ending at D-2; window chosen on the validation year) needs no machine learning and gives
 2.55%: **better than our model alone (2.64%)** on the test year, though not on the validation year (2.67% against 2.40%).
-The blend is still the best of all.
+The blend is still the best of the forecasts that exist on D-1.
 
 **How sure is the win over the official forecast?** The difference is -0.29 points of MAPE, 95% range -0.66 to
 +0.09 (runs of 28 days resampled; negative means ours is better), so **one year is not enough to call it a sure win**. The first six months
@@ -125,7 +126,8 @@ later ones are, and leaves the battery at 0 MWh at midnight; the bill is paid on
 The midnight level was chosen on the validation year (saved there by our forecast: 0 MWh: 16,178 EUR, 0.25 MWh: 15,743 EUR, 0.5 MWh: 15,273 EUR, 1 MWh: 14,170 EUR, 1.5 MWh: 12,251 EUR).
 
 "Best possible" is one plan for the whole year that knows every price, load and solar value in advance and may keep charge over
-midnight: 17,645 EUR. Nobody can beat it. "Perfect foresight, one day at a time" knows everything about one day only.
+midnight: 17,645 EUR. Nobody can beat it. It may even charge and discharge in the same hour, which a real battery cannot,
+so it is slightly higher than any real plan could reach. "Perfect foresight, one day at a time" knows everything about one day only.
 
 | Plan made from | Bill for the year | Saved vs no battery (95% range) | Share of the best possible saving |
 |---|---|---|---|
@@ -174,7 +176,8 @@ saving captured (the first four use one plan per day):
 | 100 | 4 | 21,344 EUR | 14% | 76% | 84% | 87% | **94.0%** |
 
 With no fee, buying and selling cost the same, so the plan needs only prices and every forecast does equally well
-(what is missing to 100% there is the charge a year-long plan may keep over midnight).
+(what is missing to 100% there is mostly the charge a year-long plan may keep over midnight; the rest is that the best possible
+plan may charge and discharge in the same hour).
 The higher the fee, the more a load and solar forecast is worth. With a fee, our forecast beats last week's numbers in
 9 of 9 settings (difference 1.4 to 3.0 points). Re-planned every hour, it captures
 94.0% to 99.4%, depending on the setting.
