@@ -4,6 +4,8 @@ Forecasts tomorrow's electricity demand and solar output hour by hour, then plan
 measures what the plan is worth in money. **Why it matters:** electricity prices change every hour, so a site with a battery
 saves money only if it plans ahead; this project measures how much, and how good the forecast really has to be.
 
+### [Try the live demo](https://gridcast-demo.streamlit.app/) (nothing to install; it may need a minute to wake up)
+
 Built on real, public German grid data (load, solar, day-ahead prices), with a second solar case for Jaipur, India.
 
 > **About the data.** Load, solar and prices are measured public data. The battery site (its size, the grid fee)
