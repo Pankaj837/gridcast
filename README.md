@@ -86,6 +86,7 @@ Needs Python 3.12; no GPU.
 pip install -r requirements.txt
 bash setup/run_all.sh                    # downloads about 140 MB of public data, runs every stage and test
 PYTHONPATH=. streamlit run src/gridcast/app.py       # the demo
+streamlit run demo/streamlit_app.py      # the same page without the download: only demo/requirements.txt needed
 ```
 
 ## Layout
@@ -98,6 +99,7 @@ PYTHONPATH=. streamlit run src/gridcast/app.py       # the demo
 | `src/gridcast/battery.py` | daily battery plan (linear program), hourly re-planning, simple rule, bills |
 | `src/gridcast/india.py` | Jaipur solar case |
 | `src/gridcast/app.py`, `make_results.py` | demo page; results documents from the reports |
+| `demo/`, `src/gridcast/bundle.py` | small online demo: our forecasts are stored, the measured year is read from its publisher and checked (SHA-256) |
 | `reports/` | every measured result (JSON) |
 
 ## Data and credits

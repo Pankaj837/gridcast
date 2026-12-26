@@ -1,6 +1,6 @@
 """Downloads the public data GridCast uses (about 135 MB, no account or key needed).
 
-  opsd_60min.csv          Open Power System Data, time series 2020-10-06 (hourly load, solar, day-ahead price; CC-BY)
+  opsd_60min.csv          Open Power System Data, time series 2020-10-06 (hourly load, solar, day-ahead price)
   pvgis_jaipur.csv        EU JRC PVGIS v5.3 hourly PV output of 1 kWp in Jaipur, ERA5 weather, 2015-2023
   weather_<place>.csv     Open-Meteo historical weather (CC BY 4.0, https://open-meteo.com/), hourly, UTC
 

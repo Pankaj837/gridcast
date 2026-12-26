@@ -10,7 +10,6 @@ Run:  python -m src.gridcast.forecast
 """
 import json
 
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
@@ -25,6 +24,8 @@ MIDDLE_OF_GERMANY = (51.2, 10.4)          # latitude, longitude: decides which h
 
 
 def fit(tr, va, alpha, params, seed=0):
+    import lightgbm as lgb  # here, so that the demo page does not need it
+
     m = lgb.LGBMRegressor(objective="quantile", alpha=alpha, n_estimators=3000, learning_rate=0.03,
                           subsample=0.8, subsample_freq=1, colsample_bytree=0.8, random_state=seed, verbose=-1, **params)
     m.fit(tr.drop(columns="y"), tr["y"], eval_set=[(va.drop(columns="y"), va["y"])],

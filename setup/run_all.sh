@@ -11,5 +11,6 @@ $PY -m src.gridcast.countries
 $PY -m src.gridcast.battery
 $PY -m src.gridcast.battery sensitivity
 $PY -m src.gridcast.india
+$PY -m src.gridcast.bundle
 $PY -m src.gridcast.make_results
 $PY -m pytest -q

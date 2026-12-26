@@ -1,0 +1,13 @@
+{
+ "url": "https://data.open-power-system-data.org/time_series/2020-10-06/time_series_60min_singleindex.csv",
+ "first_byte": 108742731,
+ "last_byte": 130339664,
+ "sha256": "527a32d4027ffd3fe9ce67a40cb1bb18e5568bbc359288dde007c8f8abb746c9",
+ "columns": {
+  "load_mw": 30,
+  "solar_mw": 33,
+  "solar_capacity_mw": 32,
+  "price_eur_mwh": 52
+ },
+ "load_scale": 1.8539274715840184e-05
+}
