@@ -91,6 +91,8 @@ PYTHONPATH=. streamlit run src/gridcast/app.py       # the demo
 streamlit run demo/streamlit_app.py      # the same page without the download: only demo/requirements.txt needed
 ```
 
+If the PVGIS service is down, `run_all.sh` skips the Jaipur case, keeps its committed results and runs everything else.
+
 ## Layout
 
 | Path | What |

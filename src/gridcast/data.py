@@ -5,6 +5,7 @@
   weather_<place>.csv     Open-Meteo historical weather (CC BY 4.0, https://open-meteo.com/), hourly, UTC
 
 Run:  python -m src.gridcast.data            (skips files that already exist; records SHA-256 in data/raw/SHA256SUMS)
+Only the Jaipur solar file (PVGIS) may be unavailable: the German results do not need it. Any other failure stops the run.
 """
 import hashlib
 import sys
@@ -45,19 +46,35 @@ def files() -> dict:
     return out
 
 
+class NotData(Exception):
+    """The server answered, but with a web page (such as an outage notice) instead of the data file."""
+
+
+def is_html(path: Path) -> bool:
+    with open(path, "rb") as f:
+        return f.read(512).removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<")       # none of our CSV files does
+
+
 def fetch(name: str, url: str, tries: int = 6) -> Path:
-    """Downloads to a .part file, resuming after network errors (HTTP Range), then renames it."""
+    """Downloads to a .part file, resuming after network errors (HTTP Range), then renames it.
+    A web page is never kept as data: not a new one, and not one saved by an earlier run."""
     path = RAW / name
+    tmp = path.with_suffix(".part")
+    for old in (path, tmp):
+        if old.exists() and is_html(old):
+            print(f"{old.name}: is a web page, not data; deleted, downloading again", flush=True)
+            old.unlink()
     if path.exists():
         return path
     if not url.startswith("https://"):
         raise ValueError(f"refusing non-https url: {url}")
-    tmp = path.with_suffix(".part")
     for attempt in range(1, tries + 1):
         have = tmp.stat().st_size if tmp.exists() else 0
         headers = {"User-Agent": "gridcast-data-script"} | ({"Range": f"bytes={have}-"} if have else {})
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=60) as r:  # nosec B310 - https checked above
+                if r.headers.get_content_type() == "text/html":
+                    raise NotData(f"{name}: the server sent a web page instead of data, see {r.geturl()}")
                 resumed = have and r.status == 206
                 with open(tmp, "ab" if resumed else "wb") as f:
                     while chunk := r.read(1 << 20):
@@ -68,6 +85,9 @@ def fetch(name: str, url: str, tries: int = 6) -> Path:
             if attempt == tries:
                 raise
             time.sleep(5 * attempt)
+    if is_html(tmp):                                             # a web page not labelled as one
+        tmp.unlink()
+        raise NotData(f"{name}: the server sent a web page instead of data")
     tmp.rename(path)
     print(f"{name}: {path.stat().st_size / 1e6:.1f} MB", flush=True)
     return path
@@ -86,7 +106,13 @@ def main(only=None):
     for name, url in files().items():
         if only and only not in name:
             continue
-        path = fetch(name, url)
+        try:
+            path = fetch(name, url)
+        except (NotData, urllib.error.URLError, TimeoutError, ConnectionError) as e:
+            if url != PVGIS:
+                raise
+            print(f"{e}\n{name}: not available now, going on without the Jaipur case; run again later to add it", flush=True)
+            continue
         if name in EXPECTED and sha256(path) != EXPECTED[name]:
             raise ValueError(f"{name}: checksum does not match the published release; delete it and download again")
         time.sleep(1)                                            # be polite to the free APIs

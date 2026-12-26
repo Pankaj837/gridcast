@@ -1,7 +1,7 @@
 """Turns the raw downloads into two tidy hourly tables (UTC), with every gap counted, not hidden.
 
   data/clean/germany.parquet   load, official day-ahead load forecast, solar, day-ahead price, weather (4 cities)
-  data/clean/jaipur.parquet    PV output of 1 kWp (PVGIS model), weather
+  data/clean/jaipur.parquet    PV output of 1 kWp (PVGIS model), weather; skipped if the PVGIS file could not be downloaded
 
 Gaps of up to 3 hours are filled and counted in data/clean/gaps.json; longer gaps stay completely empty (rows are
 dropped later by whoever needs them). A gap inside one local day is filled by straight-line interpolation; a gap that
@@ -74,6 +74,9 @@ def main():
     CLEAN.mkdir(parents=True, exist_ok=True)
     report = {}
     for name, fn in (("germany", germany), ("jaipur", jaipur)):
+        if name == "jaipur" and not (RAW / "pvgis_jaipur.csv").exists():
+            print("jaipur: skipped, data/raw/pvgis_jaipur.csv was not downloaded", flush=True)
+            continue
         d, gaps = fn()
         if not d.index.is_monotonic_increasing or d.index.has_duplicates:
             raise ValueError(f"{name}: time index not clean")
