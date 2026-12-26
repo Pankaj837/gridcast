@@ -6,7 +6,7 @@ saves money only if it plans ahead; this project measures how much, and how good
 
 Built on real, public German grid data (load, solar, day-ahead prices), with a second solar case for Jaipur, India.
 
-> **Data and honesty.** Load, solar and prices are measured public data. The battery site (its size, the grid fee)
+> **About the data.** Load, solar and prices are measured public data. The battery site (its size, the grid fee)
 > is an **illustrative simulation**. The Jaipur "actual" solar comes from the PVGIS model, not
 > a metered plant. Rows that use observed weather are marked "optimistic": nobody knows tomorrow's weather exactly.
 
@@ -53,7 +53,7 @@ than 38 EUR.*
    forecast and the best possible plan. A closed-loop version plans again every hour from the battery's real state (model predictive control).
 4. **Demo:** a Streamlit page to step through any day of the test year.
 
-## How it is kept honest
+## How it was evaluated
 
 - **Split by time:** train 2015 - Sep 2018, validation Oct 2018 - Sep 2019, test Oct 2019 - Sep 2020 (no choice was
   made on it; it was scored again after the corrections listed in [RESULTS.md](RESULTS.md)).
