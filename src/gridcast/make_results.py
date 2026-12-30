@@ -104,6 +104,7 @@ def build():
     bat_rows = "\n".join(f"| {m} | {eur(bm[m]['bill_eur'])} | {eur(bm[m]['saved_eur'])} "
                          f"({eur(bm[m]['saved_eur_95'][0])} - {eur(bm[m]['saved_eur_95'][1])}) | {pct(bm[m]['share_of_best_possible'], 0)} |"
                          for m in order)
+    parts = b["hourly_replanning"]["saved_eur_with_only"]
     results = f"""# GridCast - results
 
 All numbers come from `reports/*.json`, produced by the code in this repository. Settings were chosen on the
@@ -133,6 +134,12 @@ of Austria in 2015 and some hours of Luxembourg, which is left out; the table of
   Resampling single days had made the win over the official forecast look certain.
 - Two harder baselines were added: the official forecast with its recent error corrected, and a battery plan from one constant number.
 
+**Correction (30 December 2026).** The radiation in the observed weather was joined one hour late: Open-Meteo's value for 12:00 is
+the average from 11:00 to 12:00. It is now matched to the right hour. This changes only the rows with observed weather (and none of
+the forecasts that could really be made): German solar error with observed weather went from 12.4% to 12.0%, Jaipur from 8.4% to 8.6%,
+German load from 2.09% to 2.11%. Faulty hours of the neighbouring countries were removed but short runs of them were then
+filled again; they now stay out. The text no longer says that re-planning is worth more than a better forecast (section 3).
+
 ## 1. Load forecast, made at the end of the day before (test year, {f['load_mw']['test_hours']:,} hours)
 
 | Method | Mean abs. error | MAPE | 10-90% band covers |
@@ -152,6 +159,7 @@ with the lowest error on the validation year): {mix['mape_pct']:.2f}%, better th
 **A harder baseline.** The official forecast is off to one side for weeks at a time. Multiplying it by its average actual/official ratio at
 the same clock hour over the last {fixed['window_days_chosen_on_validation']} days (ending at D-2; window chosen on the validation year) needs no machine learning and gives
 {fixed['mape_pct']:.2f}%: **{"better than" if fixed["mape_pct"] < fair["mape_pct"] else "not better than"} our model alone ({fair['mape_pct']:.2f}%)** on the test year, though not on the validation year ({fixed['validation_mape_pct'][str(fixed['window_days_chosen_on_validation'])]:.2f}% against {fixed['validation_mape_pct_of_ours']:.2f}%).
+That validation figure flatters our model, which was tuned and stopped early on the same year; the test year is the fair one.
 The blend is still the best of the forecasts that exist on D-1.
 
 **How sure is the win over the official forecast?** The difference is {versus['difference_points']:+.2f} points of MAPE, 95% range {lo:+.2f} to
@@ -174,7 +182,8 @@ stretched on the daylight hours of the validation year.
 |---|---|---|---|
 {solar_rows(sm)}
 
-Without a weather forecast, solar is hard to predict a day ahead: clouds decide most of the error.
+Without a weather forecast, solar is hard to predict a day ahead. Knowing the weather that really came removes
+{pct(1 - sm['LightGBM + observed weather (optimistic)']['mae_pct_of_mean'] / sm['LightGBM, no weather']['mae_pct_of_mean'], 0)} of the error.
 
 ## 3. Battery plan and money (illustrative simulation)
 
@@ -203,8 +212,11 @@ so it is slightly higher than any real plan could reach. "Perfect foresight, one
 - **Re-planning every hour** closes most of what is left: {pct(best_plan['share_of_best_possible'])} of the best possible saving (a perfect plan per day: {pct(daily['share_of_best_possible'])}). Each hour the plan is
   made again from the battery's real state and the load and solar measured so far, and when the plan wants nothing from
   the grid the battery follows the site's meter. The last forecast error fades by a factor {hourly['keep']} per hour (chosen on
-  the validation year). Even last week's numbers reach {pct(best_naive['share_of_best_possible'])} this way, so good control matters more than
-  a good forecast here.
+  the validation year). Even last week's numbers reach {pct(best_naive['share_of_best_possible'])} this way.
+- **The gain comes from new measurements, not from planning again.** Re-planned without them, the saving stays {eur(parts['nothing new'])}. With only
+  the last forecast error it is {eur(parts['the last forecast error only'])}, with only the site's meter {eur(parts["the site's meter only"])}, with both {eur(best_plan['saved_eur'])}. A perfect
+  forecast with one plan per day would save {eur(daily['saved_eur'])}, slightly more: measuring during the day replaces most of what a better
+  forecast could bring.
 - These euros depend on the assumed site and fee; they show the method, not a business case.
 
 ### Does it depend on the assumptions?
@@ -221,7 +233,7 @@ saving captured (the first four use one plan per day):
 With no fee, buying and selling cost the same, so the plan needs only prices and every forecast does equally well
 (what is missing to 100% there is mostly the charge a year-long plan may keep over midnight; the rest is that the best possible
 plan may charge and discharge in the same hour).
-The higher the fee, the more a load and solar forecast is worth. With a fee, our forecast beats last week's numbers in
+The higher the fee, the more a load and solar forecast adds as a share of the best possible (not always in euros). With a fee, our forecast beats last week's numbers in
 {wins} of {len(gaps)} settings (difference {100 * min(gaps):.1f} to {100 * max(gaps):.1f} points). Re-planned every hour, it captures
 {pct(min(r['our forecast, re-planned every hour'] for r in sens), 1)} to {pct(max(r['our forecast, re-planned every hour'] for r in sens), 1)}, depending on the setting.
 

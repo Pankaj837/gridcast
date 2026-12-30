@@ -80,7 +80,12 @@
     "follow": true,
     "bill_eur": 650630.722827214
    }
-  ]
+  ],
+  "saved_eur_with_only": {
+   "nothing new": 16477.0755543154,
+   "the last forecast error only": 17064.42842368611,
+   "the site's meter only": 17185.292643449837
+  }
  },
  "methods": {
   "no battery": {
@@ -129,13 +134,13 @@
    "share_of_best_possible": 0.9883252657326804
   },
   "our forecast + observed weather (optimistic)": {
-   "bill_eur": 562893.5125241717,
-   "saved_eur": 16702.890073630406,
+   "bill_eur": 562855.9332682975,
+   "saved_eur": 16740.469329504653,
    "saved_eur_95": [
-    14497.639306162782,
-    19240.855917348148
+    14543.495750972357,
+    19273.55318207214
    ],
-   "share_of_best_possible": 0.9466151750732597
+   "share_of_best_possible": 0.9487449318831116
   },
   "naive: same hour last week": {
    "bill_eur": 563502.1310411806,

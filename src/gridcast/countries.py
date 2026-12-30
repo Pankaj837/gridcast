@@ -51,7 +51,9 @@ def series(country: str) -> tuple[pd.DataFrame, dict]:
     complete = {c: float(d[c].notna().mean()) for c in d}
     faulty = d["load_mw"] < FAULTY_BELOW * d["load_mw"].median()
     d.loc[faulty, "load_mw"] = np.nan
-    return fill(d)[0], {"complete": complete, "faulty_hours_left_out": int(faulty.sum())}
+    d = fill(d)[0]
+    d.loc[faulty, "load_mw"] = np.nan                  # again: short gaps were just filled with invented values
+    return d, {"complete": complete, "faulty_hours_left_out": int(faulty.sum())}
 
 
 def run(country: str) -> dict:

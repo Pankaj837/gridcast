@@ -37,8 +37,8 @@ Built on real, public German grid data (load, solar, day-ahead prices), with a s
 | Solar forecast error, Jaipur, no weather (yesterday's value: 12%) | 11% of mean output |
 <!-- numbers:end -->
 
-**What I learned:** re-planning every hour is worth more than a better forecast, and a simple correction of the official
-forecast is hard to beat. The win over the official forecast is not certain from one test year (ranges in [RESULTS.md](RESULTS.md)).
+**What I learned:** measuring load and solar during the day and re-planning with them gains almost as much as a perfect forecast
+would, and a simple correction of the official forecast is hard to beat. The win over the official forecast is not certain from one test year (ranges in [RESULTS.md](RESULTS.md)).
 
 ![Demo: one test day - load and solar forecasts with their bands, the price, the battery plan and the bill](assets/demo.jpg)
 
@@ -60,8 +60,9 @@ than 38 EUR.*
 - **Split by time:** train 2015 - Sep 2018, validation Oct 2018 - Sep 2019, test Oct 2019 - Sep 2020 (no choice was
   made on it; it was scored again after the corrections listed in [RESULTS.md](RESULTS.md)).
 - **No look-ahead:** load and solar inputs for day D are from D-1 or earlier, and each plan uses only prices the auction
-  had already published. Tests change the later data and check that nothing moves, also on clock-change days. The one
-  exception is the "observed weather" rows, which are marked optimistic.
+  had already published. Tests change the later data and check that nothing moves, also on clock-change days. There are
+  two exceptions: the "observed weather" rows, which are marked optimistic, and hourly re-planning, which also uses what was
+  measured earlier that day and follows the site's meter.
 - **Real baselines:** the official ENTSO-E day-ahead load forecast, also with its recent error corrected, not only easy ones.
 - **Bands checked:** the 10-90% band is calibrated on the validation year and its test coverage is reported; for solar
   this counts daylight hours only, because any band is right at night.

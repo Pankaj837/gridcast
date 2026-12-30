@@ -27,12 +27,18 @@ of Austria in 2015 and some hours of Luxembourg, which is left out; the table of
   Resampling single days had made the win over the official forecast look certain.
 - Two harder baselines were added: the official forecast with its recent error corrected, and a battery plan from one constant number.
 
+**Correction (30 December 2026).** The radiation in the observed weather was joined one hour late: Open-Meteo's value for 12:00 is
+the average from 11:00 to 12:00. It is now matched to the right hour. This changes only the rows with observed weather (and none of
+the forecasts that could really be made): German solar error with observed weather went from 12.4% to 12.0%, Jaipur from 8.4% to 8.6%,
+German load from 2.09% to 2.11%. Faulty hours of the neighbouring countries were removed but short runs of them were then
+filled again; they now stay out. The text no longer says that re-planning is worth more than a better forecast (section 3).
+
 ## 1. Load forecast, made at the end of the day before (test year, 8,784 hours)
 
 | Method | Mean abs. error | MAPE | 10-90% band covers |
 |---|---|---|---|
 | LightGBM, no weather | 1,160 MW | 2.21% | 78.9% |
-| LightGBM + observed weather (optimistic) | 1,101 MW | 2.09% | 78.1% |
+| LightGBM + observed weather (optimistic) | 1,110 MW | 2.11% | 78.3% |
 | LightGBM, no weather, data only to end of D-2 | 1,377 MW | 2.64% | - |
 | blend of that forecast and the official one | 1,305 MW | 2.49% | - |
 | official forecast, its recent error corrected | 1,355 MW | 2.55% | - |
@@ -53,6 +59,7 @@ with the lowest error on the validation year): 2.49%, better than either one alo
 **A harder baseline.** The official forecast is off to one side for weeks at a time. Multiplying it by its average actual/official ratio at
 the same clock hour over the last 28 days (ending at D-2; window chosen on the validation year) needs no machine learning and gives
 2.55%: **better than our model alone (2.64%)** on the test year, though not on the validation year (2.67% against 2.40%).
+That validation figure flatters our model, which was tuned and stopped early on the same year; the test year is the fair one.
 The blend is still the best of the forecasts that exist on D-1.
 
 **How sure is the win over the official forecast?** The difference is -0.29 points of MAPE, 95% range -0.66 to
@@ -83,9 +90,9 @@ country's own validation year, nothing newer than the end of D-2). Countries wit
 
 | Country | Ours | Official | Difference in points, 95% range (28-day runs) | Blend | Same hour last week |
 |---|---|---|---|---|---|
-| Austria | 3.12% | 4.75% | -2.28 to -0.96 | 3.06% (95% ours) | 4.84% |
+| Austria | 3.17% | 4.75% | -2.27 to -0.88 | 3.07% (90% ours) | 4.84% |
 | Belgium | 3.46% | 3.46% | -0.56 to +0.51 | 3.15% (25% ours) | 4.59% |
-| Switzerland | 4.92% | 7.79% | -3.71 to -2.07 | 4.87% (95% ours) | 6.14% |
+| Switzerland | 4.94% | 7.79% | -3.69 to -2.07 | 4.88% (95% ours) | 6.14% |
 | Czechia | 2.63% | 1.99% | +0.36 to +0.96 | 1.90% (50% ours) | 4.62% |
 | Denmark | 2.70% | 1.16% | +1.25 to +1.86 | 1.14% (5% ours) | 4.06% |
 | France | 3.90% | 1.92% | +1.27 to +2.74 | 1.83% (10% ours) | 6.03% |
@@ -110,10 +117,11 @@ stretched on the daylight hours of the validation year.
 | Method | Mean abs. error, % of mean | 10-90% band covers, daylight | all hours |
 |---|---|---|---|
 | LightGBM, no weather | 20.1% | 81.4% | 89.1% |
-| LightGBM + observed weather (optimistic) | 12.4% | 79.1% | 88.0% |
+| LightGBM + observed weather (optimistic) | 12.0% | 79.8% | 88.3% |
 | yesterday's same hour | 21.2% | - | - |
 
-Without a weather forecast, solar is hard to predict a day ahead: clouds decide most of the error.
+Without a weather forecast, solar is hard to predict a day ahead. Knowing the weather that really came removes
+41% of the error.
 
 ## 3. Battery plan and money (illustrative simulation)
 
@@ -139,7 +147,7 @@ so it is slightly higher than any real plan could reach. "Perfect foresight, one
 | our forecast (no weather) | 563,119 EUR | 16,477 EUR (14,232 EUR - 19,027 EUR) | 93% |
 | same hour last week, re-planned every hour | 562,297 EUR | 17,299 EUR (15,037 EUR - 19,866 EUR) | 98% |
 | our forecast, re-planned every hour | 562,158 EUR | 17,439 EUR (15,177 EUR - 19,991 EUR) | 99% |
-| our forecast + observed weather (optimistic) | 562,894 EUR | 16,703 EUR (14,498 EUR - 19,241 EUR) | 95% |
+| our forecast + observed weather (optimistic) | 562,856 EUR | 16,740 EUR (14,543 EUR - 19,274 EUR) | 95% |
 | perfect foresight, one day at a time | 562,043 EUR | 17,553 EUR (15,262 EUR - 20,121 EUR) | 99% |
 
 - Most of the money comes from moving energy to expensive hours. Even a plan that expects the same constant number every
@@ -151,8 +159,11 @@ so it is slightly higher than any real plan could reach. "Perfect foresight, one
 - **Re-planning every hour** closes most of what is left: 98.8% of the best possible saving (a perfect plan per day: 99.5%). Each hour the plan is
   made again from the battery's real state and the load and solar measured so far, and when the plan wants nothing from
   the grid the battery follows the site's meter. The last forecast error fades by a factor 0.95 per hour (chosen on
-  the validation year). Even last week's numbers reach 98.0% this way, so good control matters more than
-  a good forecast here.
+  the validation year). Even last week's numbers reach 98.0% this way.
+- **The gain comes from new measurements, not from planning again.** Re-planned without them, the saving stays 16,477 EUR. With only
+  the last forecast error it is 17,064 EUR, with only the site's meter 17,185 EUR, with both 17,439 EUR. A perfect
+  forecast with one plan per day would save 17,553 EUR, slightly more: measuring during the day replaces most of what a better
+  forecast could bring.
 - These euros depend on the assumed site and fee; they show the method, not a business case.
 
 ### Does it depend on the assumptions?
@@ -178,7 +189,7 @@ saving captured (the first four use one plan per day):
 With no fee, buying and selling cost the same, so the plan needs only prices and every forecast does equally well
 (what is missing to 100% there is mostly the charge a year-long plan may keep over midnight; the rest is that the best possible
 plan may charge and discharge in the same hour).
-The higher the fee, the more a load and solar forecast is worth. With a fee, our forecast beats last week's numbers in
+The higher the fee, the more a load and solar forecast adds as a share of the best possible (not always in euros). With a fee, our forecast beats last week's numbers in
 9 of 9 settings (difference 1.4 to 3.0 points). Re-planned every hour, it captures
 94.0% to 99.4%, depending on the setting.
 
@@ -191,7 +202,7 @@ mean output. Bands are stretched on the daylight hours of the validation years (
 |---|---|---|---|
 | LightGBM, no weather | 10.6% | 81.1% | 90.4% |
 | yesterday's same hour | 12.0% | - | - |
-| LightGBM + observed weather (optimistic) | 8.4% | 80.5% | 90.1% |
+| LightGBM + observed weather (optimistic) | 8.6% | 80.1% | 89.9% |
 
 Error by month without weather (monsoon months are the hard ones):
 1: 10%, 2: 3%, 3: 8%, 4: 6%, 5: 7%, 6: 17%, 7: 25%, 8: 20%, 9: 17%, 10: 5%, 11: 11%, 12: 10%

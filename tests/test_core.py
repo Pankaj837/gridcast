@@ -289,3 +289,26 @@ def test_only_the_jaipur_solar_file_may_be_unavailable(tmp_path, monkeypatch):
     down.add("weather_berlin.csv")
     with pytest.raises(data.NotData, match="berlin"):
         data.main()
+
+
+def test_radiation_is_matched_to_the_hour_it_covers(tmp_path, monkeypatch):
+    """Open-Meteo stamps the average radiation of 11:00-12:00 as 12:00; our rows stamped 11:00 cover 11:00-12:00."""
+    from src.gridcast import clean
+    monkeypatch.setattr(clean, "RAW", tmp_path)
+    (tmp_path / "weather_x.csv").write_text(
+        "a\nb\n\ntime,temperature_2m (°C),shortwave_radiation (W/m²)\n2020-06-01T10:00,20,100\n2020-06-01T11:00,21,200\n2020-06-01T12:00,22,300\n",
+        encoding="utf-8")
+    w = clean.weather("x")
+    assert w["x_shortwave_radiation"].tolist() == [200, 300, 300] and w["x_temperature_2m"].tolist() == [20, 21, 22]
+
+
+def test_faulty_hours_stay_out_after_filling(tmp_path, monkeypatch):
+    from src.gridcast import countries
+    monkeypatch.setattr(countries, "RAW", tmp_path)
+    times = pd.date_range("2015-01-01", periods=48, freq="h", tz="UTC")
+    load = np.full(48, 100.0)
+    load[10] = 20
+    pd.DataFrame({"utc_timestamp": times, "XX_load_actual_entsoe_transparency": load,
+                  "XX_load_forecast_entsoe_transparency": 100.0}).to_csv(tmp_path / "opsd_60min.csv", index=False)
+    d, info = countries.series("XX")
+    assert np.isnan(d["load_mw"].iloc[10]) and d["load_mw"].isna().sum() == 1 and info["faulty_hours_left_out"] == 1
