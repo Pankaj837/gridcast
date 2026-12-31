@@ -20,16 +20,16 @@
    "mae_pct_of_mean": 12.018686044401713
   },
   "LightGBM + observed weather (optimistic)": {
-   "mae": 15.579437858583141,
-   "rmse": 39.03396664314305,
-   "mae_pct_of_mean": 8.44608585866565,
+   "mae": 15.787769432367682,
+   "rmse": 40.150531861465645,
+   "mae_pct_of_mean": 8.559028724462683,
    "settings_chosen_on_validation": {
     "num_leaves": 63,
     "min_child_samples": 100
    },
-   "band_stretch_chosen_on_validation": 1.2000000000000002,
-   "p10_p90_coverage": 0.9006849315068494,
-   "p10_p90_coverage_daylight": 0.8045662100456621,
+   "band_stretch_chosen_on_validation": 1.21,
+   "p10_p90_coverage": 0.8988584474885845,
+   "p10_p90_coverage_daylight": 0.8006849315068493,
    "daylight_hours": 4380
   }
  },

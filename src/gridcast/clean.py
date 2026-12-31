@@ -29,10 +29,14 @@ TZ = "Europe/Berlin"            # the local day of features.py
 
 
 def weather(place: str) -> pd.DataFrame:
+    """Hourly weather. Load and solar rows stamped t cover t to t+1, but Open-Meteo's radiation stamped t is the average of
+    the hour BEFORE t, so it moves one row back. (The last hour has no next row and keeps its value: it is night.)"""
     w = pd.read_csv(RAW / f"weather_{place}.csv", skiprows=3)
     w["time"] = pd.to_datetime(w["time"], utc=True)
     w = w.set_index("time")
     w.columns = [f"{place}_{c.split(' (')[0]}" for c in w.columns]
+    sun = f"{place}_shortwave_radiation"
+    w[sun] = w[sun].shift(-1).fillna(w[sun])
     return w
 
 

@@ -210,6 +210,17 @@ def choose_hourly():
     return min(bills, key=bills.get), [{"keep": k, "follow": f, "bill_eur": v} for (k, f), v in bills.items()]
 
 
+def replanning_parts(hourly):
+    """Saving on the test year when hourly re-planning may use only some of what is measured during the day."""
+    ours, keep = "our forecast (no weather)", hourly[0]
+    out = {}
+    for name, setting in (("nothing new", (0.0, False)), ("the last forecast error only", (keep, False)), ("the site's meter only", (0.0, True))):
+        t = simulate(methods=[ours], hourly=setting)
+        out[name] = float((t["no battery"] - t[HOURLY[ours]]).sum())
+        print("re-planned with", name, round(out[name]), "EUR", flush=True)
+    return out
+
+
 def main():
     midnight = choose_midnight()
     hourly, tried = choose_hourly()
@@ -217,7 +228,8 @@ def main():
     best = best_possible()
     picks = block_picks(len(t), 14)
     out = {"site": SITE, "midnight_charge_validation": midnight, "best_possible_saving_eur": best, "days": len(t), "first_day": t.index[0], "last_day": t.index[-1],
-           "hourly_replanning": {"chosen_on_validation": {"keep": hourly[0], "follow": hourly[1]}, "validation": tried}, "methods": {}}
+           "hourly_replanning": {"chosen_on_validation": {"keep": hourly[0], "follow": hourly[1]}, "validation": tried,
+                                "saved_eur_with_only": replanning_parts(hourly)}, "methods": {}}
     base = t["no battery"].to_numpy()
     for m in t.columns:
         saved = base - t[m].to_numpy()
